@@ -17,6 +17,10 @@ export class AppError extends Error {
     return new AppError(ERROR_CODES.AUTH_UNAUTHORIZED, 401, message);
   }
 
+  static invalidCredentials(message = "Invalid email or password.") {
+    return new AppError(ERROR_CODES.AUTH_INVALID_CREDENTIALS, 401, message);
+  }
+
   static forbidden(message = "You do not have permission to perform this action.") {
     return new AppError(ERROR_CODES.AUTH_FORBIDDEN, 403, message);
   }

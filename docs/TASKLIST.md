@@ -56,27 +56,27 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 2 — Data Models
 
-- [ ] 2.1 Create `models/User.js` with fields `name`, `email` (unique, lowercased), `passwordHash`, `role` (enum: `admin | doctor | nmt | patient | scan`), `isActive`, timestamps; index `email` (unique) and `role`.
-- [ ] 2.2 Create `models/KPass.js` with `name`, `description`, embedded `steps[]` (`order`, `type: SERVICE|GAP`, `resourceType: DOCTOR|NMT|SCAN|null`, `durationMinutes`, `requiresPatient`, `requiresResource`), `isActive`, `createdBy`, timestamps (§17).
-- [ ] 2.3 Create `models/Availability.js` with `userId`, `date` (`YYYY-MM-DD`), `slots[]` (`time`, `available`), timestamps; add the unique compound index `(userId, date)` (§18).
-- [ ] 2.4 Create `models/Schedule.js` with `patientId`, `kpassId`, `date`, `startTime`, `endTime`, `status` (enum `AVAILABLE|REQUESTED|CONFIRMED|CANCELLED|COMPLETED`), and a full `steps[]` snapshot containing `order`, `type`, `resourceType`, `resourceUserId`, `startTime`, `endTime`; add indexes on `date`, `patientId + date`, and `status` (§19).
-- [ ] 2.5 Create `models/Settings.js` (single document) holding the working-hours window per weekday, business timezone, and default scheduling window (§33, §32).
-- [ ] 2.6 Create `models/AuditLog.js` with `actorUserId`, `action`, `entityType`, `entityId`, `metadata`, `createdAt`, and index `createdAt` (§35).
-- [ ] 2.7 Write a small helper `services/audit.service.js` that records `LOGIN_SUCCESS`, `LOGIN_FAILED`, `ADMIN_CREATED_KPASS`, `ADMIN_UPDATED_KPASS`, `AVAILABILITY_UPDATED`, `SCHEDULE_CREATED`, `SCHEDULE_CANCELLED` on every relevant mutation.
-- [ ] 2.8 Verify all schemas use `strict: true` and that no user input can set `_id`, `role`, or timestamps directly.
+- [x] 2.1 Create `models/User.js` with fields `name`, `email` (unique, lowercased), `passwordHash`, `role` (enum: `admin | doctor | nmt | patient | scan`), `isActive`, timestamps; index `email` (unique) and `role`.
+- [x] 2.2 Create `models/KPass.js` with `name`, `description`, embedded `steps[]` (`order`, `type: SERVICE|GAP`, `resourceType: DOCTOR|NMT|SCAN|null`, `durationMinutes`, `requiresPatient`, `requiresResource`), `isActive`, `createdBy`, timestamps (§17).
+- [x] 2.3 Create `models/Availability.js` with `userId`, `date` (`YYYY-MM-DD`), `slots[]` (`time`, `available`), timestamps; add the unique compound index `(userId, date)` (§18).
+- [x] 2.4 Create `models/Schedule.js` with `patientId`, `kpassId`, `date`, `startTime`, `endTime`, `status` (enum `AVAILABLE|REQUESTED|CONFIRMED|CANCELLED|COMPLETED`), and a full `steps[]` snapshot containing `order`, `type`, `resourceType`, `resourceUserId`, `startTime`, `endTime`; add indexes on `date`, `patientId + date`, and `status` (§19).
+- [x] 2.5 Create `models/Settings.js` (single document) holding the working-hours window per weekday, business timezone, and default scheduling window (§33, §32).
+- [x] 2.6 Create `models/AuditLog.js` with `actorUserId`, `action`, `entityType`, `entityId`, `metadata`, `createdAt`, and index `createdAt` (§35).
+- [x] 2.7 Write a small helper `services/audit.service.js` that records `LOGIN_SUCCESS`, `LOGIN_FAILED`, `ADMIN_CREATED_KPASS`, `ADMIN_UPDATED_KPASS`, `AVAILABILITY_UPDATED`, `SCHEDULE_CREATED`, `SCHEDULE_CANCELLED` on every relevant mutation.
+- [x] 2.8 Verify all schemas use `strict: true` and that no user input can set `_id`, `role`, or timestamps directly.
 
 ---
 
 ## Phase 3 — Authentication & Seeded Accounts
 
-- [ ] 3.1 Implement `POST /api/auth/login`: validate the body with Zod, look up by email, compare the bcrypt hash, reject inactive users, and return `{ user: { id, name, role } }` plus a JWT — never return the password hash.
-- [ ] 3.2 Store the JWT in an HTTP-only, `SameSite` cookie named e.g. `token` (or return it in the body if you choose header auth — pick one and be consistent), and set `secure: true` when `NODE_ENV=production`.
-- [ ] 3.3 Implement `POST /api/auth/logout` to clear the cookie, `GET /api/auth/me` to return the current user from the token, and `POST /api/auth/change-password` requiring the current password.
-- [ ] 3.4 Rate-limit login attempts per IP (e.g. 10 per 15 minutes) and return `AUTH_INVALID_CREDENTIALS` for any wrong-email or wrong-password case so responses do not reveal which accounts exist.
-- [ ] 3.5 Write `server/src/seed/seed.js` that creates exactly one account per role (admin, doctor, nmt, patient, scan) with hashed passwords, plus one example active KPass matching the overview (Doctor 45, NMT 30, Gap 30, Gap 30, Scan 30, Scan 30, Doctor 30) and default working hours 09:00–17:00.
-- [ ] 3.6 Add an npm script `npm run seed -w server` and make the seed idempotent (upsert by email and by KPass name).
-- [ ] 3.7 Never write plaintext passwords anywhere except the seed file and the login-screen demo note; confirm `server/.env` and seed output stay out of Git.
-- [ ] 3.8 Test the auth flow end-to-end with `supertest`: login success, login failure, `/api/auth/me` with and without a token, and access to a protected route without a token returning `AUTH_UNAUTHORIZED`.
+- [x] 3.1 Implement `POST /api/auth/login`: validate the body with Zod, look up by email, compare the bcrypt hash, reject inactive users, and return `{ user: { id, name, role } }` plus a JWT — never return the password hash.
+- [x] 3.2 Store the JWT in an HTTP-only, `SameSite` cookie named e.g. `token` (or return it in the body if you choose header auth — pick one and be consistent), and set `secure: true` when `NODE_ENV=production`.
+- [x] 3.3 Implement `POST /api/auth/logout` to clear the cookie, `GET /api/auth/me` to return the current user from the token, and `POST /api/auth/change-password` requiring the current password.
+- [x] 3.4 Rate-limit login attempts per IP (e.g. 10 per 15 minutes) and return `AUTH_INVALID_CREDENTIALS` for any wrong-email or wrong-password case so responses do not reveal which accounts exist.
+- [x] 3.5 Write `server/src/seed/seed.js` that creates exactly one account per role (admin, doctor, nmt, patient, scan) with hashed passwords, plus one example active KPass matching the overview (Doctor 45, NMT 30, Gap 30, Gap 30, Scan 30, Scan 30, Doctor 30) and default working hours 09:00–17:00.
+- [x] 3.6 Add an npm script `npm run seed -w server` and make the seed idempotent (upsert by email and by KPass name).
+- [x] 3.7 Never write plaintext passwords anywhere except the seed file and the login-screen demo note; confirm `server/.env` and seed output stay out of Git.
+- [x] 3.8 Test the auth flow end-to-end with `supertest`: login success, login failure, `/api/auth/me` with and without a token, and access to a protected route without a token returning `AUTH_UNAUTHORIZED`.
 
 ---
 

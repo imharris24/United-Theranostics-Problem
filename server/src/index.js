@@ -13,6 +13,7 @@ import { connectDB } from "./db.js";
 import { authenticate } from "./middleware/auth.js";
 import { attachRequestId, errorHandler, notFoundHandler } from "./middleware/error.js";
 import { authLimiter, loginLimiter } from "./middleware/rateLimit.js";
+import authRoutes from "./routes/auth.routes.js";
 import { sendData } from "./utils/response.js";
 
 function readVersion() {
@@ -51,6 +52,7 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth/login", loginLimiter);
 app.use("/api/auth", authLimiter);
+app.use("/api/auth", authRoutes);
 
 app.use("/api", authenticate);
 

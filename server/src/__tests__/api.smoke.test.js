@@ -1,8 +1,26 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import request from "supertest";
+import mongoose from "mongoose";
 import app from "../index.js";
+import { env } from "../config/env.js";
+import { fixDNSServers } from "../db.js";
+import { AuditLog } from "../models/AuditLog.js";
+
+const RATE_LIMIT_EMAIL = "nobody@example.com";
 
 describe("API smoke", () => {
+  beforeAll(async () => {
+    fixDNSServers();
+    await mongoose.connect(env.mongodbUri, { serverSelectionTimeoutMS: 5000 });
+  });
+
+  afterAll(async () => {
+    if (mongoose.connection.readyState === 1) {
+      await AuditLog.deleteMany({ "metadata.email": RATE_LIMIT_EMAIL });
+    }
+    await mongoose.disconnect();
+  });
+
   it("GET /api/health returns 200 in the standard success shape", async () => {
     const res = await request(app).get("/api/health");
 
@@ -61,14 +79,14 @@ describe("API smoke", () => {
     expect(res.body.success).toBe(true);
   });
 
-  it("strips MongoDB operator keys from the body instead of failing", async () => {
+  it("strips MongoDB operator keys from the body and rejects cleanly", async () => {
     const res = await request(app)
       .post("/api/auth/login")
       .send({ email: { $gt: "" }, password: { $ne: null } });
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(400);
     expect(res.body.success).toBe(false);
-    expect(res.body.error.code).toBe("AUTH_UNAUTHORIZED");
+    expect(res.body.error.code).toBe("VALIDATION_ERROR");
   });
 
   it("rate limits login attempts with RATE_LIMITED", async () => {

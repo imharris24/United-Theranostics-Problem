@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 
 // Some machines advertise a loopback DNS (127.0.0.1) that refuses queries,
 // which breaks mongodb+srv lookups. Fall back to public resolvers.
-function fixDNSServers() {
+export function fixDNSServers() {
   const usable = dns.getServers().filter((s) => !s.startsWith("127.") && s !== "::1");
   const next = usable.length ? usable : ["8.8.8.8", "1.1.1.1"];
   dns.setServers(next);
