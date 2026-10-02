@@ -1,4 +1,14 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
+
+// Some machines advertise a loopback DNS (127.0.0.1) that refuses queries,
+// which breaks mongodb+srv lookups. Fall back to public resolvers.
+function fixDNSServers() {
+  const usable = dns.getServers().filter((s) => !s.startsWith("127.") && s !== "::1");
+  const next = usable.length ? usable : ["8.8.8.8", "1.1.1.1"];
+  dns.setServers(next);
+  console.log(`[dns] using servers: ${next.join(", ")}`);
+}
 
 mongoose.connection.on("connected", () => {
   console.log("[db] connected");
@@ -9,6 +19,7 @@ mongoose.connection.on("error", (err) => {
 
 export async function connectDB(uri) {
   mongoose.set("strictQuery", true);
+  fixDNSServers();
 
   for (let attempt = 1; attempt <= 10; attempt++) {
     try {
