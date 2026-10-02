@@ -40,6 +40,16 @@ export function isOnGrid(time) {
   return isValidTime(time) && toMinutes(time) % SLOT_MINUTES === 0;
 }
 
+export function isValidTimezone(value) {
+  if (typeof value !== "string" || value.length === 0) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function generateSlots(startTime, endTime) {
   const start = toMinutes(startTime);
   const end = toMinutes(endTime);

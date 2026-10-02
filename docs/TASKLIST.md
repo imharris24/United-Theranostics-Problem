@@ -151,11 +151,11 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 8 — Settings & Admin Visibility
 
-- [ ] 8.1 Implement `GET /api/settings` (public to authenticated users) and `PUT /api/settings` (admin only) for the working-hours window per weekday and the business timezone (§33, §32).
-- [ ] 8.2 Make the scheduler read working hours from settings rather than from constants, and ensure no candidate can extend past the configured end time.
-- [ ] 8.3 Implement an admin endpoint that aggregates dashboard data: active KPass count, today's schedules, upcoming appointments, and conflict counts (§29).
-- [ ] 8.4 Implement a diagnostics endpoint (admin only) that runs a search including rejected candidates with their `reason` so the admin can debug why a slot failed (§48).
-- [ ] 8.5 Expose `GET /api/audit` (admin only) listing recent audit entries with actor, action, and timestamp, paginated.
+- [x] 8.1 Implement `GET /api/settings` (public to authenticated users) and `PUT /api/settings` (admin only) for the working-hours window per weekday and the business timezone (§33, §32).
+- [x] 8.2 Make the scheduler read working hours from settings rather than from constants, and ensure no candidate can extend past the configured end time.
+- [x] 8.3 Implement an admin endpoint that aggregates dashboard data: active KPass count, today's schedules, upcoming appointments, and conflict counts (§29).
+- [x] 8.4 Implement a diagnostics endpoint (admin only) that runs a search including rejected candidates with their `reason` so the admin can debug why a slot failed (§48).
+- [x] 8.5 Expose `GET /api/audit` (admin only) listing recent audit entries with actor, action, and timestamp, paginated.
 
 ---
 

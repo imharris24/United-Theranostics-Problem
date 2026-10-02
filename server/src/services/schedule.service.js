@@ -8,7 +8,7 @@ import { Schedule } from "../models/Schedule.js";
 import { User } from "../models/User.js";
 import { AppError } from "../utils/errors.js";
 import { withTransactionSupported } from "../utils/transaction.js";
-import { toMinutes } from "../utils/time.js";
+import { generateSlots, toMinutes } from "../utils/time.js";
 import { loadAvailabilityMap } from "./availability.service.js";
 import { recordAudit } from "./audit.service.js";
 import { getKPassById } from "./kpass.service.js";
@@ -168,6 +168,93 @@ export async function searchSchedules({
     endTime: candidate.endTime,
     durationMinutes: candidate.durationMinutes,
   }));
+
+  return payload;
+}
+
+export async function diagnoseSchedules({
+  kpassId,
+  date,
+  startTime,
+  endTime,
+  patientId,
+  requester,
+}) {
+  const targetPatientId = patientId
+    ? await resolveTargetPatient({ requestedPatientId: patientId, requester })
+    : null;
+
+  const kpass = await getKPassById({ id: kpassId });
+  const settings = await getAppSettings();
+  const dayWindow = getWorkingHoursWindow(settings, date);
+
+  const payload = {
+    date,
+    kpass: { id: String(kpass._id), name: kpass.name },
+    window: dayWindow ?? null,
+    slots: [],
+    rejected: [],
+  };
+
+  if (!dayWindow) return payload;
+
+  const searchWindow = toSearchWindow({ dayWindow, startTime, endTime });
+
+  const resourceUserIds = await resolveResourceUserIds();
+  const userIds = [
+    ...Object.values(resourceUserIds),
+    ...(targetPatientId ? [targetPatientId] : []),
+  ];
+  const userAvailability = await loadAvailabilityMap({
+    date,
+    userIds,
+    window: dayWindow,
+  });
+
+  const existingSchedules = await Schedule.find({ date }).lean();
+
+  const patientAvailability = targetPatientId
+    ? userAvailability[targetPatientId]
+    : Object.fromEntries(
+        generateSlots(searchWindow.start, searchWindow.end).map((time) => [
+          time,
+          { available: true },
+        ])
+      );
+
+  const candidates = findAvailableSchedules({
+    kpass,
+    date,
+    scheduleStart: searchWindow.start,
+    scheduleEnd: searchWindow.end,
+    availability: {
+      DOCTOR: userAvailability[resourceUserIds.DOCTOR],
+      NMT: userAvailability[resourceUserIds.NMT],
+      SCAN: userAvailability[resourceUserIds.SCAN],
+      patient: patientAvailability,
+    },
+    existingSchedules,
+    patientId: targetPatientId,
+    includeRejected: true,
+  });
+
+  payload.slots = candidates
+    .filter((candidate) => candidate.valid)
+    .map((candidate) => ({
+      startTime: candidate.startTime,
+      endTime: candidate.endTime,
+      durationMinutes: candidate.durationMinutes,
+    }));
+
+  payload.rejected = candidates
+    .filter((candidate) => !candidate.valid)
+    .map((candidate) => ({
+      startTime: candidate.startTime,
+      endTime: candidate.endTime,
+      durationMinutes: candidate.durationMinutes,
+      valid: false,
+      reason: candidate.reason,
+    }));
 
   return payload;
 }

@@ -1,15 +1,6 @@
 import mongoose from "mongoose";
 import { env } from "../config/env.js";
-import { isOnGrid } from "../utils/time.js";
-
-function isValidTimezone(value) {
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: value });
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { isOnGrid, isValidTimezone } from "../utils/time.js";
 
 const gridTime = {
   validator: (value) => isOnGrid(value),
