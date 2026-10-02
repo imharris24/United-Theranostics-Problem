@@ -197,15 +197,15 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 12 — Admin KPass Builder
 
-- [ ] 12.1 Build the KPass list page (`/admin/kpasses`) showing name, total duration, step count, and active status, with a create button.
-- [ ] 12.2 Build the visual KPass builder (`/admin/kpasses/new` and `/admin/kpasses/:id`) with a name field, description, and a steps table showing `#`, Type, Resource, Duration (§22).
-- [ ] 12.3 Provide an **Add step** control, per-step edit controls (type select, resource select shown only for SERVICE, duration select with 15/30/45/60… options), a delete button, and move up/down controls so steps are reorderable.
-- [ ] 12.4 Auto-disable the resource selector for GAP steps and auto-set `requiresPatient`/`requiresResource` defaults (service → patient required, gap → both false).
-- [ ] 12.5 Show a live total duration ("225 min / 3h 45m") and a normalized slot preview so the admin sees exactly what the scheduler will compute (§6).
-- [ ] 12.6 Validate the form with React Hook Form + Zod before submitting (name required, ≥1 step, duration multiple of 15, service steps have a resource), and show field-level errors.
-- [ ] 12.7 Submit to `POST /api/kpasses` / `PATCH /api/kpasses/:id`, handle backend validation errors by mapping them back onto the form, and redirect to the list on success.
-- [ ] 12.8 Add deactivate/reactivate actions on the list with confirmation, calling the soft-delete endpoint.
-- [ ] 12.9 Verify an edited KPass does not change any already-created schedule (snapshot behavior, §20).
+- [x] 12.1 Build the KPass list page (`/admin/kpasses`) showing name, total duration, step count, and active status, with a create button.
+- [x] 12.2 Build the visual KPass builder (`/admin/kpasses/new` and `/admin/kpasses/:id`) with a name field, description, and a steps table showing `#`, Type, Resource, Duration (§22).
+- [x] 12.3 Provide an **Add step** control, per-step edit controls (type select, resource select shown only for SERVICE, duration select with 15/30/45/60… options), a delete button, and move up/down controls so steps are reorderable.
+- [x] 12.4 Auto-disable the resource selector for GAP steps and auto-set `requiresPatient`/`requiresResource` defaults (service → patient required, gap → both false).
+- [x] 12.5 Show a live total duration ("225 min / 3h 45m") and a normalized slot preview so the admin sees exactly what the scheduler will compute (§6).
+- [x] 12.6 Validate the form with React Hook Form + Zod before submitting (name required, ≥1 step, duration multiple of 15, service steps have a resource), and show field-level errors.
+- [x] 12.7 Submit to `POST /api/kpasses` / `PATCH /api/kpasses/:id`, handle backend validation errors by mapping them back onto the form, and redirect to the list on success.
+- [x] 12.8 Add deactivate/reactivate actions on the list with confirmation, calling the soft-delete endpoint.
+- [x] 12.9 Verify an edited KPass does not change any already-created schedule (snapshot behavior, §20).
 
 ---
 
