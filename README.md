@@ -25,6 +25,14 @@ npm run dev
 - `client/` — React app (Vite), lint with `npm run lint`, build with `npm run build`
 - `server/` — Express API (ESM), routes in `server/src/routes/`, Mongoose models in `server/src/models/`
 
+## UI (shadcn/ui)
+
+Tailwind v4 + shadcn (radix base, nova preset). Components live in `client/src/components/ui`, imported as `@/components/ui/...`:
+
+```
+npx shadcn@latest add <component> -c client
+```
+
 ## API
 
 | Method | Endpoint          | Description   |

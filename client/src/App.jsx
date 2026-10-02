@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react'
-import './App.css'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 
 const API = '/api/items'
 
@@ -46,37 +55,58 @@ function App() {
   }
 
   return (
-    <main className="app">
-      <h1>United Theranostics</h1>
-      <p className="status">{apiStatus}</p>
+    <main className="mx-auto max-w-xl px-5 py-10">
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">United Theranostics</h1>
+        <Badge variant={apiStatus === 'API connected' ? 'default' : 'secondary'}>
+          {apiStatus}
+        </Badge>
+      </div>
 
-      <form onSubmit={addItem}>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Name"
-        />
-        <input
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Description"
-        />
-        <button type="submit">Add</button>
-      </form>
+      <Card>
+        <CardHeader>
+          <CardTitle>New item</CardTitle>
+          <CardDescription>Saved to MongoDB Atlas through the Express API</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={addItem} className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Name"
+            />
+            <Input
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Description"
+            />
+            <Button type="submit">Add</Button>
+          </form>
 
-      {error && <p className="error">{error}</p>}
+          {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
 
-      <ul>
-        {items.map((item) => (
-          <li key={item._id}>
-            <span>
-              <strong>{item.name}</strong>
-              {item.description ? ` — ${item.description}` : ''}
-            </span>
-            <button onClick={() => removeItem(item._id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
+          <ul className="mt-4 space-y-2">
+            {items.map((item) => (
+              <li
+                key={item._id}
+                className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"
+              >
+                <span>
+                  <strong>{item.name}</strong>
+                  {item.description ? ` — ${item.description}` : ''}
+                </span>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => removeItem(item._id)}
+                >
+                  Delete
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      </Card>
     </main>
   )
 }

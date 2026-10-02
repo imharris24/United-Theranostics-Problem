@@ -1,8 +1,8 @@
-# KPass Scheduling & Resource Availability System
+# UT Scheduling Problem
 
 ## 1. Project Overview
 
-KPass Scheduling is a web-based scheduling application designed to
+UT Scheduling Problem is a web-based scheduling application designed to
 replace a manual Excel-based scheduling workflow.
 
 The system matches a predefined **KPass process pattern** against the
@@ -67,15 +67,15 @@ or:
 The scheduling system must search through a day's 15-minute time grid
 and determine whether this entire sequence can fit.
 
-For example, if a KPass starts at 08:00:
+For example, if a KPass starts at 09:00:
 
--   Doctor must be available from 08:00--08:45.
--   NMT must be available from 08:45--09:15.
--   The first gap occupies 09:15--09:45.
--   The second gap occupies 09:45--10:15.
--   Scan must be available from 10:15--10:45.
--   Scan must be available from 10:45--11:15.
--   Doctor must be available from 11:15--11:45.
+-   Doctor must be available from 09:00--09:45.
+-   NMT must be available from 09:45--10:15.
+-   The first gap occupies 10:15--10:45.
+-   The second gap occupies 10:45--11:15.
+-   Scan must be available from 11:15--11:45.
+-   Scan must be available from 11:45--12:15.
+-   Doctor must be available from 12:15--12:45.
 
 The patient must be available during the actual treatment/service steps.
 
@@ -93,13 +93,13 @@ The application operates on a standard **15-minute time grid**.
 For example:
 
 ``` text
-08:00
-08:15
-08:30
-08:45
 09:00
 09:15
 09:30
+09:45
+10:00
+10:15
+10:30
 ...
 ```
 
@@ -314,8 +314,8 @@ It should also receive the scheduling window:
 
 ``` javascript
 {
-  startTime: "08:00",
-  endTime: "18:00"
+  startTime: "09:00",
+  endTime: "17:00"
 }
 ```
 
@@ -352,17 +352,17 @@ different time resolution.
 Suppose the working day is:
 
 ``` text
-08:00 - 18:00
+09:00 - 17:00
 ```
 
 The scheduler checks:
 
 ``` text
-08:00
-08:15
-08:30
-08:45
 09:00
+09:15
+09:30
+09:45
+10:00
 ...
 ```
 
@@ -461,15 +461,15 @@ Finding a valid Doctor slot alone is not enough.
 For example:
 
 ``` text
-08:00 Doctor       AVAILABLE
-08:15 Doctor       AVAILABLE
-08:30 Doctor       AVAILABLE
+09:00 Doctor       AVAILABLE
+09:15 Doctor       AVAILABLE
+09:30 Doctor       AVAILABLE
 
-08:45 NMT          AVAILABLE
-09:00 NMT          UNAVAILABLE
+09:45 NMT          AVAILABLE
+10:00 NMT          UNAVAILABLE
 ```
 
-The KPass beginning at 08:00 must be rejected.
+The KPass beginning at 09:00 must be rejected.
 
 The scheduler must not return partial matches.
 
@@ -526,37 +526,37 @@ Example:
 ``` text
 Doctor
 
-08:00  Available
-08:15  Available
-08:30  Unavailable
-08:45  Available
+09:00  Available
+09:15  Available
+09:30  Unavailable
+09:45  Available
 ```
 
 NMT:
 
 ``` text
-08:00  Available
-08:15  Available
-08:30  Available
-08:45  Unavailable
+09:00  Available
+09:15  Available
+09:30  Available
+09:45  Unavailable
 ```
 
 Scan:
 
 ``` text
-08:00  Unavailable
-08:15  Unavailable
-08:30  Available
-08:45  Available
+09:00  Unavailable
+09:15  Unavailable
+09:30  Available
+09:45  Available
 ```
 
 Patient:
 
 ``` text
-08:00  Available
-08:15  Available
-08:30  Available
-08:45  Available
+09:00  Available
+09:15  Available
+09:30  Available
+09:45  Available
 ```
 
 The scheduler combines these independent schedules with the KPass
@@ -582,17 +582,15 @@ Admin can:
 -   Configure scheduling hours.
 -   View all schedules.
 -   View all user availability.
--   Create users.
--   Edit users.
--   Activate/deactivate users.
--   Reset user credentials.
--   Search users.
--   View system activity/audit information.
 -   Run availability searches.
 -   View scheduling conflicts.
 -   View successful and failed scheduling searches.
 
 Admin is the only role allowed to create and modify KPass definitions.
+
+There is no user management in the system: no creating, editing,
+searching, activating/deactivating users, credential resets, or system
+activity views. The accounts are premade (see Authentication).
 
 ------------------------------------------------------------------------
 
@@ -697,11 +695,21 @@ Recommended implementation:
 -   Role-based access control.
 -   HTTP-only secure cookies if cookie-based sessions are selected.
 -   Rate limiting on authentication endpoints.
--   Account activation/deactivation.
--   Password reset flow.
 -   Server-side authorization on every protected endpoint.
 
 Do not rely on frontend route protection alone.
+
+### Premade accounts
+
+There is no signup and no user management. The system ships with
+exactly one premade account for each of the five roles (Admin, Doctor,
+NMT, Patient, Scan), seeded in the database.
+
+On the login screen, each account's password is hidden behind an
+info **(i)** icon. Clicking the icon reveals the password together with
+the note:
+
+> Passwords are shown for interview purposes only.
 
 ------------------------------------------------------------------------
 
@@ -808,6 +816,8 @@ Vite
 React Router
 TypeScript
 Tailwind CSS
+shadcn/ui
+Lucide icons
 Axios
 TanStack Query
 React Hook Form
@@ -847,94 +857,7 @@ MongoDB Compass
 
 ------------------------------------------------------------------------
 
-# 17. Suggested Project Structure
-
-``` text
-kpass-scheduler/
-│
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── layouts/
-│   │   ├── pages/
-│   │   ├── features/
-│   │   │   ├── auth/
-│   │   │   ├── kpasses/
-│   │   │   ├── availability/
-│   │   │   ├── schedules/
-│   │   │   └── users/
-│   │   ├── hooks/
-│   │   ├── services/
-│   │   ├── lib/
-│   │   ├── types/
-│   │   ├── routes/
-│   │   └── App.tsx
-│   │
-│   └── package.json
-│
-├── server/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── services/
-│   │   │   ├── auth/
-│   │   │   ├── scheduling/
-│   │   │   ├── availability/
-│   │   │   └── kpass/
-│   │   ├── validators/
-│   │   ├── utils/
-│   │   ├── types/
-│   │   └── server.ts
-│   │
-│   └── package.json
-│
-├── shared/
-│   └── types/
-│
-├── .env.example
-├── README.md
-└── project.md
-```
-
-------------------------------------------------------------------------
-
-# 18. MongoDB Data Model
-
-## 18.1 User
-
-``` javascript
-{
-  _id,
-  name,
-  email,
-  passwordHash,
-  role,
-  isActive,
-  createdAt,
-  updatedAt
-}
-```
-
-Role enum:
-
-``` text
-admin
-doctor
-nmt
-patient
-scan
-```
-
-Email must be unique.
-
-Passwords must never be stored in plain text.
-
-------------------------------------------------------------------------
-
-# 19. KPass Model
+# 17. KPass Model
 
 Recommended structure:
 
@@ -978,7 +901,7 @@ Recommended structure:
 
 ------------------------------------------------------------------------
 
-# 20. Availability Model
+# 18. Availability Model
 
 Availability should be stored by user/resource and date.
 
@@ -991,15 +914,15 @@ Recommended structure:
   date: "2026-10-03",
   slots: [
     {
-      time: "08:00",
+      time: "09:00",
       available: true
     },
     {
-      time: "08:15",
+      time: "09:15",
       available: false
     },
     {
-      time: "08:30",
+      time: "09:30",
       available: true
     }
   ],
@@ -1019,7 +942,7 @@ Recommended unique index:
 
 ------------------------------------------------------------------------
 
-# 21. Schedule Model
+# 19. Schedule Model
 
 A confirmed/requested schedule should preserve the exact KPass snapshot
 used at the time of scheduling.
@@ -1073,7 +996,7 @@ require approval.
 
 ------------------------------------------------------------------------
 
-# 22. Why Store the KPass Snapshot?
+# 20. Why Store the KPass Snapshot?
 
 KPass definitions may change in the future.
 
@@ -1098,7 +1021,7 @@ This gives the system historical consistency.
 
 ------------------------------------------------------------------------
 
-# 23. Availability UI
+# 21. Availability UI
 
 The availability screen should be highly visual.
 
@@ -1109,12 +1032,12 @@ Monday, October 5
 
 Time     Availability
 
-08:00    [ Available ]
-08:15    [ Available ]
-08:30    [ Busy      ]
-08:45    [ Available ]
 09:00    [ Available ]
-09:15    [ Busy      ]
+09:15    [ Available ]
+09:30    [ Busy      ]
+09:45    [ Available ]
+10:00    [ Available ]
+10:15    [ Busy      ]
 ```
 
 A grid view is preferable:
@@ -1123,12 +1046,12 @@ A grid view is preferable:
               MONDAY
 
 Time       Doctor
-08:00      ✓
-08:15      ✓
-08:30      ✕
-08:45      ✓
 09:00      ✓
-09:15      ✕
+09:15      ✓
+09:30      ✕
+09:45      ✓
+10:00      ✓
+10:15      ✕
 ```
 
 Users should be able to click a slot to toggle its state.
@@ -1137,16 +1060,11 @@ Also provide:
 
 -   Select all.
 -   Clear all.
--   Copy previous day.
--   Copy previous week.
--   Set recurring availability.
 -   Save changes.
-
-Recurring availability can be added after the MVP if necessary.
 
 ------------------------------------------------------------------------
 
-# 24. Admin KPass Builder
+# 22. Admin KPass Builder
 
 The Admin should not have to manually edit JSON.
 
@@ -1183,7 +1101,7 @@ Drag-and-drop is desirable but not mandatory for the first version.
 
 ------------------------------------------------------------------------
 
-# 25. KPass Validation
+# 23. KPass Validation
 
 Before saving a KPass, the frontend and backend should validate:
 
@@ -1202,7 +1120,7 @@ the form.
 
 ------------------------------------------------------------------------
 
-# 26. Patient Scheduling Interface
+# 24. Patient Scheduling Interface
 
 The Patient should see a simple scheduling workflow.
 
@@ -1239,22 +1157,22 @@ The result may look like:
 ``` text
 Available Schedules
 
-08:00 → 11:45
-09:15 → 13:00
-10:30 → 14:15
-13:00 → 16:45
+09:00 → 12:45
+10:15 → 14:00
+11:30 → 15:15
+13:15 → 17:00
 ```
 
 The Patient can select one.
 
 ------------------------------------------------------------------------
 
-# 27. Important: Do Not Trust Frontend Availability
+# 25. Important: Do Not Trust Frontend Availability
 
 The frontend may display:
 
 ``` text
-08:00 → Available
+09:00 → Available
 ```
 
 but another user may change availability before the patient confirms the
@@ -1284,7 +1202,7 @@ Never assume that a previously calculated slot is still available.
 
 ------------------------------------------------------------------------
 
-# 28. Prevent Double Booking
+# 26. Prevent Double Booking
 
 The system must prevent two patients from booking the same resource at
 the same time.
@@ -1309,7 +1227,7 @@ appropriate MongoDB transaction/atomic strategy where practical.
 
 ------------------------------------------------------------------------
 
-# 29. API Design
+# 27. API Design
 
 ## Authentication
 
@@ -1319,20 +1237,6 @@ POST /api/auth/logout
 GET  /api/auth/me
 POST /api/auth/change-password
 ```
-
-------------------------------------------------------------------------
-
-## Users
-
-``` text
-GET    /api/users
-GET    /api/users/:id
-POST   /api/users
-PATCH  /api/users/:id
-PATCH  /api/users/:id/status
-```
-
-Admin only unless explicitly stated otherwise.
 
 ------------------------------------------------------------------------
 
@@ -1375,7 +1279,7 @@ PATCH /api/schedules/:id/cancel
 
 ------------------------------------------------------------------------
 
-# 30. Search Availability API
+# 28. Search Availability API
 
 Example request:
 
@@ -1387,8 +1291,8 @@ POST /api/schedules/search
 {
   "kpassId": "kpass_123",
   "date": "2026-10-05",
-  "startTime": "08:00",
-  "endTime": "18:00",
+  "startTime": "09:00",
+  "endTime": "17:00",
   "patientId": "patient_123"
 }
 ```
@@ -1404,13 +1308,13 @@ Example response:
   },
   "slots": [
     {
-      "startTime": "08:00",
-      "endTime": "11:45",
+      "startTime": "09:00",
+      "endTime": "12:45",
       "durationMinutes": 225
     },
     {
-      "startTime": "09:15",
-      "endTime": "13:00",
+      "startTime": "10:15",
+      "endTime": "14:00",
       "durationMinutes": 225
     }
   ]
@@ -1419,20 +1323,17 @@ Example response:
 
 ------------------------------------------------------------------------
 
-# 31. Dashboard Requirements
+# 29. Dashboard Requirements
 
 ## Admin Dashboard
 
 Show:
 
--   Total users.
--   Users by role.
 -   Active KPasses.
 -   Today's schedules.
 -   Available schedules.
 -   Upcoming appointments.
 -   Scheduling conflicts.
--   Recent activity.
 
 ------------------------------------------------------------------------
 
@@ -1479,13 +1380,14 @@ Show:
 
 ------------------------------------------------------------------------
 
-# 32. UI/UX Direction
+# 30. UI/UX Direction
 
 The application should feel like a modern professional scheduling
 platform rather than an Excel clone.
 
 Recommended visual direction:
 
+-   shadcn/ui components on top of Tailwind CSS.
 -   Clean white/light background.
 -   Strong typography.
 -   Dark text.
@@ -1505,7 +1407,7 @@ The availability grid should remain the visual centerpiece.
 
 ------------------------------------------------------------------------
 
-# 33. Status Colors
+# 31. Status Colors
 
 Use consistent semantic states:
 
@@ -1524,7 +1426,7 @@ Every status should also have text/icon information for accessibility.
 
 ------------------------------------------------------------------------
 
-# 34. Timezone
+# 32. Timezone
 
 The application must have an explicit timezone configuration.
 
@@ -1543,7 +1445,7 @@ calculations.
 
 ------------------------------------------------------------------------
 
-# 35. Working Hours
+# 33. Working Hours
 
 Admin should be able to configure the scheduling window.
 
@@ -1551,13 +1453,13 @@ Example:
 
 ``` text
 Monday
-08:00 - 18:00
+09:00 - 17:00
 
 Tuesday
-08:00 - 18:00
+09:00 - 17:00
 
 Wednesday
-08:00 - 18:00
+09:00 - 17:00
 ```
 
 The scheduling engine must not return a KPass that extends beyond the
@@ -1567,23 +1469,23 @@ Example:
 
 ``` text
 Working hours:
-08:00 - 18:00
+09:00 - 17:00
 
 KPass duration:
 3h 45m
 
 Candidate:
-15:00
+14:00
 
 End:
-18:45
+17:45
 ```
 
 This candidate must be rejected.
 
 ------------------------------------------------------------------------
 
-# 36. Business Rules
+# 34. Business Rules
 
 The following rules are mandatory:
 
@@ -1606,12 +1508,11 @@ The following rules are mandatory:
 17. Passwords are never stored in plain text.
 18. Existing confirmed schedules must not silently change when a KPass
     is edited.
-19. Inactive users cannot create new schedules or modify availability.
-20. All important scheduling mutations should be auditable.
+19. All important scheduling mutations should be auditable.
 
 ------------------------------------------------------------------------
 
-# 37. Audit Log
+# 35. Audit Log
 
 For a production-quality system, create an audit log.
 
@@ -1634,7 +1535,6 @@ Examples:
 ``` text
 ADMIN_CREATED_KPASS
 ADMIN_UPDATED_KPASS
-USER_CREATED
 AVAILABILITY_UPDATED
 SCHEDULE_CREATED
 SCHEDULE_CANCELLED
@@ -1646,7 +1546,7 @@ This will be especially useful when investigating scheduling conflicts.
 
 ------------------------------------------------------------------------
 
-# 38. Error Handling
+# 36. Error Handling
 
 The API should return consistent errors.
 
@@ -1684,7 +1584,7 @@ displaying raw server errors.
 
 ------------------------------------------------------------------------
 
-# 39. Validation and Security
+# 37. Validation and Security
 
 The backend must validate:
 
@@ -1713,7 +1613,7 @@ Security requirements:
 
 ------------------------------------------------------------------------
 
-# 40. Environment Variables
+# 38. Environment Variables
 
 Example:
 
@@ -1722,7 +1622,7 @@ NODE_ENV=development
 
 PORT=5000
 
-MONGODB_URI=mongodb://localhost:27017/kpass_scheduler
+MONGODB_URI=mongodb://localhost:27017/ut_scheduling
 
 JWT_SECRET=change_me
 
@@ -1736,7 +1636,7 @@ secret/environment-variable system.
 
 ------------------------------------------------------------------------
 
-# 41. Testing Strategy
+# 39. Testing Strategy
 
 The scheduling engine is business-critical and must have automated
 tests.
@@ -1815,7 +1715,7 @@ Resource already booked
 
 ------------------------------------------------------------------------
 
-# 42. Scheduling Engine Unit Tests
+# 40. Scheduling Engine Unit Tests
 
 The scheduling engine should be testable without React, MongoDB, or
 HTTP.
@@ -1847,7 +1747,7 @@ intellectual property of the application.
 
 ------------------------------------------------------------------------
 
-# 43. Performance Considerations
+# 41. Performance Considerations
 
 For a normal daily schedule, a brute-force 15-minute scan is completely
 reasonable.
@@ -1855,9 +1755,9 @@ reasonable.
 For example:
 
 ``` text
-08:00–18:00
-= 10 hours
-= 40 candidate starting slots
+09:00–17:00
+= 8 hours
+= 32 candidate starting slots
 ```
 
 A KPass with:
@@ -1889,7 +1789,7 @@ constraint solver.
 
 ------------------------------------------------------------------------
 
-# 44. MongoDB Indexing
+# 42. MongoDB Indexing
 
 Recommended indexes:
 
@@ -1898,7 +1798,6 @@ Recommended indexes:
 ``` text
 email: unique
 role
-isActive
 ```
 
 ### Availability
@@ -1920,7 +1819,7 @@ depending on the final schema.
 
 ------------------------------------------------------------------------
 
-# 45. Frontend Routing
+# 43. Frontend Routing
 
 Suggested routes:
 
@@ -1929,7 +1828,6 @@ Suggested routes:
 
 /admin
 /admin/dashboard
-/admin/users
 /admin/kpasses
 /admin/kpasses/new
 /admin/kpasses/:id
@@ -1962,7 +1860,7 @@ Protected routes must check authentication and role.
 
 ------------------------------------------------------------------------
 
-# 46. Responsive Design
+# 44. Responsive Design
 
 Desktop should be the primary environment because scheduling grids
 contain a lot of information.
@@ -1996,7 +1894,7 @@ The complex Admin KPass builder can remain desktop-optimized.
 
 ------------------------------------------------------------------------
 
-# 47. Recommended User Flow
+# 45. Recommended User Flow
 
 ## Admin
 
@@ -2066,7 +1964,7 @@ Schedule Created
 
 ------------------------------------------------------------------------
 
-# 48. Example End-to-End Scenario
+# 46. Example End-to-End Scenario
 
 Assume:
 
@@ -2085,37 +1983,37 @@ Patient searches for:
 
 ``` text
 October 5
-08:00–18:00
+09:00–17:00
 ```
 
 The scheduler checks:
 
 ``` text
-08:00
-08:15
-08:30
-08:45
+09:00
+09:15
+09:30
+09:45
 ...
 ```
 
-Suppose at 08:00:
+Suppose at 09:00:
 
 ``` text
-Doctor 08:00  Available
-Doctor 08:15  Available
-Doctor 08:30  Available
+Doctor 09:00  Available
+Doctor 09:15  Available
+Doctor 09:30  Available
 
-NMT 08:45      Available
-NMT 09:00      Available
+NMT 09:45      Available
+NMT 10:00      Available
 
-Gap 09:15       Valid
-Gap 09:30       Valid
+Gap 10:15       Valid
+Gap 10:30       Valid
 
-Scan 09:45      Available
-Scan 10:00      Available
+Scan 10:45      Available
+Scan 11:00      Available
 
-Doctor 10:15    Available
-Doctor 10:30    Available
+Doctor 11:15    Available
+Doctor 11:30    Available
 ```
 
 The complete KPass is valid.
@@ -2123,8 +2021,8 @@ The complete KPass is valid.
 If the patient is unavailable at:
 
 ``` text
-09:15
-09:30
+10:15
+10:30
 ```
 
 the schedule is still valid because these are gap slots.
@@ -2132,7 +2030,7 @@ the schedule is still valid because these are gap slots.
 But if the patient is unavailable at:
 
 ``` text
-09:45
+10:45
 ```
 
 the schedule becomes invalid because Scan is a service step and patient
@@ -2140,12 +2038,12 @@ availability is required.
 
 ------------------------------------------------------------------------
 
-# 49. Schedule Result Explanation
+# 47. Schedule Result Explanation
 
 The application should not simply show:
 
 ``` text
-08:00 Available
+09:00 Available
 ```
 
 It should allow the user to inspect why the slot is valid.
@@ -2153,35 +2051,35 @@ It should allow the user to inspect why the slot is valid.
 Example:
 
 ``` text
-08:00 → 11:45
+09:00 → 12:45
 
 Doctor
-✓ 08:00–08:45
+✓ 09:00–09:45
 
 NMT
-✓ 08:45–09:15
-
-Gap
-✓ 09:15–09:45
-
-Gap
 ✓ 09:45–10:15
 
-Scan
+Gap
 ✓ 10:15–10:45
 
-Scan
+Gap
 ✓ 10:45–11:15
 
-Doctor
+Scan
 ✓ 11:15–11:45
+
+Scan
+✓ 11:45–12:15
+
+Doctor
+✓ 12:15–12:45
 ```
 
 This makes the system explainable and makes troubleshooting much easier.
 
 ------------------------------------------------------------------------
 
-# 50. Conflict Explanation
+# 48. Conflict Explanation
 
 If a candidate fails, the backend can optionally provide a diagnostic
 reason.
@@ -2190,7 +2088,7 @@ Example:
 
 ``` json
 {
-  "startTime": "08:00",
+  "startTime": "09:00",
   "valid": false,
   "reason": {
     "type": "RESOURCE_UNAVAILABLE",
@@ -2206,7 +2104,7 @@ debugging.
 
 ------------------------------------------------------------------------
 
-# 51. MVP Scope
+# 49. MVP Scope
 
 The first production-ready version should include:
 
@@ -2221,7 +2119,6 @@ The first production-ready version should include:
 ### Admin
 
 -   Dashboard.
--   User management.
 -   KPass creation.
 -   KPass editing.
 -   KPass activation/deactivation.
@@ -2256,11 +2153,10 @@ The first production-ready version should include:
 
 ------------------------------------------------------------------------
 
-# 52. Post-MVP Features
+# 50. Post-MVP Features
 
 Potential future features:
 
--   Recurring availability.
 -   Holiday calendars.
 -   Leave management.
 -   Multiple locations.
@@ -2278,7 +2174,6 @@ Potential future features:
 -   Export to Excel.
 -   PDF schedules.
 -   Reporting.
--   Audit log viewer.
 -   Advanced scheduling constraints.
 -   Drag-and-drop schedule management.
 
@@ -2287,7 +2182,7 @@ actual business workflow.
 
 ------------------------------------------------------------------------
 
-# 53. Important Architectural Principle
+# 51. Important Architectural Principle
 
 Keep the scheduling algorithm independent from the UI.
 
@@ -2318,7 +2213,7 @@ This makes it possible to:
 
 ------------------------------------------------------------------------
 
-# 54. Definition of Done
+# 52. Definition of Done
 
 The project is considered complete when:
 
@@ -2352,7 +2247,7 @@ The project is considered complete when:
 
 ------------------------------------------------------------------------
 
-# 55. Final Product Vision
+# 53. Final Product Vision
 
 The final application should turn the existing Excel-based scheduling
 process into a reliable scheduling system.
