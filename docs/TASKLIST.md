@@ -136,16 +136,16 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 7 — Scheduling API (search + booking)
 
-- [ ] 7.1 Implement `POST /api/schedules/search` for patient and admin roles with body `{ kpassId, date, startTime, endTime, patientId? }`, validated with Zod.
-- [ ] 7.2 In the search handler, load the KPass, the working-hours settings, availability for every resource user involved, the patient's availability, and the existing schedules for that date, then call `findAvailableSchedules`.
-- [ ] 7.3 Return the response shape from §28: `{ date, kpass: { id, name }, slots: [{ startTime, endTime, durationMinutes }] }` with slots ordered ascending.
-- [ ] 7.4 Implement `POST /api/schedules` to book a selected slot: re-run the full availability + conflict validation on the server immediately before inserting (§25), and return `SCHEDULE_CONFLICT` if anything changed since the search.
-- [ ] 7.5 On successful booking, save the KPass snapshot into `schedule.steps` (order, type, resourceType, resourceUserId, startTime, endTime per step) and set the initial status (`CONFIRMED`, or `REQUESTED` if you keep an approval step).
-- [ ] 7.6 Prevent double booking with a final overlap check against non-cancelled schedules for every required resource, and use a Mongo transaction (or a unique-guard/atomic strategy if transactions are unavailable) so two simultaneous requests cannot both succeed (§26).
-- [ ] 7.7 Audit `SCHEDULE_CREATED`.
-- [ ] 7.8 Implement `GET /api/schedules` (filters: `date`, `status`, `role`-scoped so users only see schedules they participate in), `GET /api/schedules/:id`, and `PATCH /api/schedules/:id/cancel` (patient may cancel own pending schedule; admin may cancel any), auditing `SCHEDULE_CANCELLED`.
-- [ ] 7.9 Enforce route permissions exactly: `POST /api/schedules/search` → patient + admin; `POST /api/schedules` → patient (+ admin); `GET /api/schedules/my` or equivalent → all authenticated users.
-- [ ] 7.10 Write integration tests: search returns expected slots from seeded data, booking a valid slot succeeds, booking an already-booked slot returns `SCHEDULE_CONFLICT`, and booking without a token returns `AUTH_UNAUTHORIZED`.
+- [x] 7.1 Implement `POST /api/schedules/search` for patient and admin roles with body `{ kpassId, date, startTime, endTime, patientId? }`, validated with Zod.
+- [x] 7.2 In the search handler, load the KPass, the working-hours settings, availability for every resource user involved, the patient's availability, and the existing schedules for that date, then call `findAvailableSchedules`.
+- [x] 7.3 Return the response shape from §28: `{ date, kpass: { id, name }, slots: [{ startTime, endTime, durationMinutes }] }` with slots ordered ascending.
+- [x] 7.4 Implement `POST /api/schedules` to book a selected slot: re-run the full availability + conflict validation on the server immediately before inserting (§25), and return `SCHEDULE_CONFLICT` if anything changed since the search.
+- [x] 7.5 On successful booking, save the KPass snapshot into `schedule.steps` (order, type, resourceType, resourceUserId, startTime, endTime per step) and set the initial status (`CONFIRMED`, or `REQUESTED` if you keep an approval step).
+- [x] 7.6 Prevent double booking with a final overlap check against non-cancelled schedules for every required resource, and use a Mongo transaction (or a unique-guard/atomic strategy if transactions are unavailable) so two simultaneous requests cannot both succeed (§26).
+- [x] 7.7 Audit `SCHEDULE_CREATED`.
+- [x] 7.8 Implement `GET /api/schedules` (filters: `date`, `status`, `role`-scoped so users only see schedules they participate in), `GET /api/schedules/:id`, and `PATCH /api/schedules/:id/cancel` (patient may cancel own pending schedule; admin may cancel any), auditing `SCHEDULE_CANCELLED`.
+- [x] 7.9 Enforce route permissions exactly: `POST /api/schedules/search` → patient + admin; `POST /api/schedules` → patient (+ admin); `GET /api/schedules/my` or equivalent → all authenticated users.
+- [x] 7.10 Write integration tests: search returns expected slots from seeded data, booking a valid slot succeeds, booking an already-booked slot returns `SCHEDULE_CONFLICT`, and booking without a token returns `AUTH_UNAUTHORIZED`.
 
 ---
 
