@@ -109,13 +109,13 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 5 — Availability API
 
-- [ ] 5.1 Implement `GET /api/availability?date=YYYY-MM-DD` returning the authenticated user's own availability for that date, generating the full grid from working hours if no document exists yet.
-- [ ] 5.2 Implement `GET /api/availability/:userId?date=...` allowing a user to read their own record and an admin to read anyone's; return `AUTH_FORBIDDEN` for everyone else.
-- [ ] 5.3 Implement `PUT /api/availability` accepting `{ date, slots: [{ time, available }] }`, validating that every `time` is on the 15-minute grid and inside working hours, and upserting on `(userId, date)`.
-- [ ] 5.4 Allow a user to modify only their own availability; the admin may modify any user's; reject all other cases server-side (rule 16).
-- [ ] 5.5 Audit every successful availability update with `AVAILABILITY_UPDATED`.
-- [ ] 5.6 Support bulk operations (`select all`, `clear all`) by accepting the full slot array in one `PUT`, not one request per slot.
-- [ ] 5.7 Test `PUT /api/availability` then `GET /api/availability` round-trip, plus a forbidden cross-user write attempt.
+- [x] - [ ] 5.1 Implement `GET /api/availability?date=YYYY-MM-DD` returning the authenticated user's own availability for that date, generating the full grid from working hours if no document exists yet.
+- [x] - [ ] 5.2 Implement `GET /api/availability/:userId?date=...` allowing a user to read their own record and an admin to read anyone's; return `AUTH_FORBIDDEN` for everyone else.
+- [x] - [ ] 5.3 Implement `PUT /api/availability` accepting `{ date, slots: [{ time, available }] }`, validating that every `time` is on the 15-minute grid and inside working hours, and upserting on `(userId, date)`.
+- [x] - [ ] 5.4 Allow a user to modify only their own availability; the admin may modify any user's; reject all other cases server-side (rule 16).
+- [x] - [ ] 5.5 Audit every successful availability update with `AVAILABILITY_UPDATED`.
+- [x] - [ ] 5.6 Support bulk operations (`select all`, `clear all`) by accepting the full slot array in one `PUT`, not one request per slot.
+- [x] - [ ] 5.7 Test `PUT /api/availability` then `GET /api/availability` round-trip, plus a forbidden cross-user write attempt.
 
 ---
 

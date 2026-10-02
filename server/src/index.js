@@ -14,6 +14,7 @@ import { authenticate } from "./middleware/auth.js";
 import { attachRequestId, errorHandler, notFoundHandler } from "./middleware/error.js";
 import { authLimiter, loginLimiter } from "./middleware/rateLimit.js";
 import authRoutes from "./routes/auth.routes.js";
+import availabilityRoutes from "./routes/availability.routes.js";
 import { sendData } from "./utils/response.js";
 
 function readVersion() {
@@ -55,6 +56,8 @@ app.use("/api/auth", authLimiter);
 app.use("/api/auth", authRoutes);
 
 app.use("/api", authenticate);
+
+app.use("/api/availability", availabilityRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
