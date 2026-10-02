@@ -289,6 +289,11 @@ describe("Scheduling API", () => {
     expect(schedule.endTime).toBe(bookingEndTime);
     expect(schedule.patientId).toBe(String(users.patient._id));
     expect(schedule.kpassId).toBe(kpassId);
+    expect(schedule.patient).toEqual({
+      id: String(users.patient._id),
+      name: users.patient.name,
+    });
+    expect(schedule.kpass).toEqual({ id: kpassId, name: kpass.name });
     expect(schedule.steps).toHaveLength(durationMinutes / 15);
 
     expect(schedule.steps[0]).toEqual({

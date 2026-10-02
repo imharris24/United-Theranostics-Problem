@@ -352,6 +352,11 @@ export async function bookSchedule({
     },
   });
 
+  await schedule.populate([
+    { path: "patientId", select: "name" },
+    { path: "kpassId", select: "name steps" },
+  ]);
+
   return schedule;
 }
 
@@ -367,12 +372,24 @@ export async function listSchedules({ requester, date, status }) {
     filter["steps.resourceUserId"] = requester.id;
   }
 
-  return Schedule.find(filter).sort({ date: 1, startTime: 1 });
+  return Schedule.find(filter)
+    .sort({ date: 1, startTime: 1 })
+    .populate([
+    { path: "patientId", select: "name" },
+    { path: "kpassId", select: "name steps" },
+  ]);
+}
+
+function refId(value) {
+  if (value && typeof value === "object" && value._id) {
+    return String(value._id);
+  }
+  return value ? String(value) : null;
 }
 
 function canAccessSchedule(schedule, requester) {
   if (requester.role === "admin") return true;
-  if (String(schedule.patientId) === requester.id) return true;
+  if (refId(schedule.patientId) === requester.id) return true;
   return (schedule.steps ?? []).some(
     (step) => step.resourceUserId && String(step.resourceUserId) === requester.id
   );
@@ -390,13 +407,18 @@ export async function getScheduleById({ id, requester }) {
     );
   }
 
+  await schedule.populate([
+    { path: "patientId", select: "name" },
+    { path: "kpassId", select: "name steps" },
+  ]);
+
   return schedule;
 }
 
 export async function cancelSchedule({ id, requester }) {
   const schedule = await getScheduleById({ id, requester });
 
-  const isOwner = String(schedule.patientId) === requester.id;
+  const isOwner = refId(schedule.patientId) === requester.id;
 
   if (requester.role !== "admin" && !isOwner) {
     throw AppError.forbidden("Only the patient or an admin can cancel.");

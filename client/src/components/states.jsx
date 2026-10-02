@@ -6,6 +6,15 @@ export function Spinner({ className }) {
   return <Loader2 className={cn("size-4 animate-spin", className)} />;
 }
 
+export function Skeleton({ className }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn("animate-pulse rounded-lg bg-muted", className)}
+    />
+  );
+}
+
 export function FullPageSpinner() {
   return (
     <div className="flex min-h-dvh items-center justify-center">

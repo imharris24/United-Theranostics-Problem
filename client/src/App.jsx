@@ -8,6 +8,10 @@ import { Placeholder } from "@/pages/Placeholder";
 import { AvailabilityPage } from "@/pages/AvailabilityPage";
 import { KPassListPage } from "@/pages/kpasses/KPassListPage";
 import { KPassEditorPage } from "@/pages/kpasses/KPassEditorPage";
+import { AdminDashboardPage } from "@/pages/dashboards/AdminDashboardPage";
+import { StaffDashboardPage } from "@/pages/dashboards/StaffDashboardPage";
+import { PatientDashboardPage } from "@/pages/dashboards/PatientDashboardPage";
+import { SchedulesListPage } from "@/pages/schedules/SchedulesListPage";
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -43,16 +47,7 @@ function App() {
         }
       >
         <Route index element={<Navigate to="dashboard" replace />} />
-        <Route
-          path="dashboard"
-          element={
-            <Placeholder
-              title="Admin dashboard"
-              phase={13}
-              description="Active KPasses, today's schedules, upcoming appointments and conflicts."
-            />
-          }
-        />
+        <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="kpasses" element={<KPassListPage />} />
         <Route path="kpasses/new" element={<KPassEditorPage />} />
         <Route path="kpasses/:id" element={<KPassEditorPage />} />
@@ -66,16 +61,7 @@ function App() {
             />
           }
         />
-        <Route
-          path="schedules"
-          element={
-            <Placeholder
-              title="All schedules"
-              phase={15}
-              description="Filterable table of every schedule."
-            />
-          }
-        />
+        <Route path="schedules" element={<SchedulesListPage />} />
         <Route
           path="schedules/:id"
           element={
@@ -129,27 +115,9 @@ function App() {
           }
         >
           <Route index element={<Navigate to="dashboard" replace />} />
-          <Route
-            path="dashboard"
-            element={
-              <Placeholder
-                title={`${role} dashboard`}
-                phase={13}
-                description="Today's schedule, availability summary and upcoming assignments."
-              />
-            }
-          />
+          <Route path="dashboard" element={<StaffDashboardPage />} />
           <Route path="availability" element={<AvailabilityPage />} />
-          <Route
-            path="schedules"
-            element={
-              <Placeholder
-                title="My schedules"
-                phase={13}
-                description="Schedules you participate in."
-              />
-            }
-          />
+          <Route path="schedules" element={<SchedulesListPage />} />
         </Route>
       ))}
 
@@ -162,16 +130,7 @@ function App() {
         }
       >
         <Route index element={<Navigate to="dashboard" replace />} />
-        <Route
-          path="dashboard"
-          element={
-            <Placeholder
-              title="Patient dashboard"
-              phase={13}
-              description="Upcoming schedule, recent schedule and a shortcut to find a new one."
-            />
-          }
-        />
+        <Route path="dashboard" element={<PatientDashboardPage />} />
         <Route path="availability" element={<AvailabilityPage />} />
         <Route
           path="find-schedule"
@@ -183,16 +142,7 @@ function App() {
             />
           }
         />
-        <Route
-          path="schedules"
-          element={
-            <Placeholder
-              title="My schedules"
-              phase={14}
-              description="Upcoming and past schedules with status badges and cancel."
-            />
-          }
-        />
+        <Route path="schedules" element={<SchedulesListPage />} />
       </Route>
 
       <Route path="*" element={<NotFoundPage />} />

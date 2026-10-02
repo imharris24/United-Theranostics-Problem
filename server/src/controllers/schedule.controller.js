@@ -7,8 +7,17 @@ import {
 } from "../services/schedule.service.js";
 import { sendData } from "../utils/response.js";
 
+function refInfo(value) {
+  if (value && typeof value === "object" && value._id) {
+    return { id: String(value._id), name: value.name ?? null };
+  }
+  return { id: value ? String(value) : null, name: null };
+}
+
 function serializeSchedule(schedule) {
   const json = schedule.toJSON ? schedule.toJSON() : schedule;
+  const patient = refInfo(json.patientId);
+  const kpass = refInfo(json.kpassId);
 
   return {
     id: String(json._id),
@@ -16,8 +25,10 @@ function serializeSchedule(schedule) {
     startTime: json.startTime,
     endTime: json.endTime,
     status: json.status,
-    patientId: String(json.patientId),
-    kpassId: String(json.kpassId),
+    patientId: patient.id,
+    kpassId: kpass.id,
+    patient,
+    kpass,
     steps: (json.steps ?? []).map((step) => ({
       order: step.order,
       type: step.type,

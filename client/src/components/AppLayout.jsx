@@ -17,6 +17,7 @@ import { useAuth } from "@/auth/useAuth";
 import { useToast } from "@/components/useToast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ROLE_LABELS } from "@/lib/roles";
 import { cn } from "cn";
 
 const NAV_BY_ROLE = {
@@ -50,14 +51,6 @@ const NAV_BY_ROLE = {
     { to: "/patient/schedules", label: "My Schedules", icon: CalendarDays },
     { to: "/patient/availability", label: "My Availability", icon: CalendarRange },
   ],
-};
-
-const ROLE_LABELS = {
-  admin: "Admin",
-  doctor: "Doctor",
-  nmt: "NMT",
-  scan: "Scan",
-  patient: "Patient",
 };
 
 function NavList({ links, onNavigate }) {
