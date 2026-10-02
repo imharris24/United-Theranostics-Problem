@@ -82,40 +82,40 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 4 — Scheduling Engine (build this before any scheduling UI)
 
-- [x] $2 Create `services/scheduling/kpass.service.js` with `expandKPassIntoSlots(kpass)` that converts each step into 15-minute units and throws `INVALID_DURATION` for any duration that is not a positive multiple of 15.
-- [x] $2 Make the expansion preserve step order exactly and attach to each slot: `stepOrder`, `type`, `resourceType`, `requiresPatient`, `requiresResource`, plus its absolute offset in slots.
-- [x] $2 Create `services/scheduling/availability.service.js` with a function that, for a given date and set of user ids, loads all `Availability` documents and returns a map `{ userId: { "HH:mm": { available: boolean } } }`, defaulting any missing slot to `false` (unavailable) so gaps in data fail closed, not open.
-- [x] $2 Create `services/scheduling/schedule-validator.service.js` with `validateCandidate({ slots, startMinutes, availabilityByUser, patientAvailability, existingSchedules })` that returns `{ valid: true }` or `{ valid: false, reason: { type, resource, time } }` (§48).
-- [x] $2 Implement the patient rule exactly as specified: a slot with `requiresPatient: true` must have the patient available; a slot with `requiresPatient: false` (normal GAP) must skip the patient check entirely (§10).
-- [x] $2 Implement the resource rule exactly as specified: a slot with `requiresResource: true` requires the assigned resource's availability for that slot; GAP steps default to `requiresResource: false`.
-- [x] $2 Create `services/scheduling/scheduler.service.js` with `findAvailableSchedules({ kpass, date, scheduleStart, scheduleEnd, availability, existingSchedules, patientId })` implementing the pseudocode in §8: expand, generate candidates every 15 minutes, validate each, reject any candidate whose end exceeds the working-hours window, and return `{ startTime, endTime, durationMinutes, steps[] }` for every valid candidate (§7.3, §7.4, §33).
-- [x] $2 Before returning candidates, filter out any candidate that overlaps an existing non-cancelled schedule for any required resource (double-booking prevention, §26).
-- [x] $2 Never return partial matches: a candidate is valid only when every required slot in the entire sequence passes (§9).
-- [x] $2 Keep the engine pure: no Mongoose models, no Express, no React inside `services/scheduling/` — accept plain objects so it can be unit tested in isolation (§51).
-- [x] $2 Write the unit tests required by §39/§40 in `server/src/services/scheduling/__tests__/`:
-  - [ ] all resources available → schedules returned
-  - [ ] doctor unavailable in one required slot → rejected
-  - [ ] NMT unavailable in one required slot → rejected
-  - [ ] scan unavailable in one required slot → rejected
-  - [ ] patient unavailable during a service step → rejected
-  - [ ] patient unavailable during a gap → still valid
-  - [ ] candidate extending past working hours → rejected
-  - [ ] multiple valid start times → all returned in ascending order
-  - [ ] overlapping existing booking → rejected
-  - [ ] duration of 20 minutes → `INVALID_DURATION` validation error
-- [x] $2 Run the test suite and make every test pass before moving on.
+- [x] 4.1 Create `services/scheduling/kpass.service.js` with `expandKPassIntoSlots(kpass)` that converts each step into 15-minute units and throws `INVALID_DURATION` for any duration that is not a positive multiple of 15.
+- [x] 4.2 Make the expansion preserve step order exactly and attach to each slot: `stepOrder`, `type`, `resourceType`, `requiresPatient`, `requiresResource`, plus its absolute offset in slots.
+- [x] 4.3 Create `services/scheduling/availability.service.js` with a function that, for a given date and set of user ids, loads all `Availability` documents and returns a map `{ userId: { "HH:mm": { available: boolean } } }`, defaulting any missing slot to `false` (unavailable) so gaps in data fail closed, not open.
+- [x] 4.4 Create `services/scheduling/schedule-validator.service.js` with `validateCandidate({ slots, startMinutes, availabilityByUser, patientAvailability, existingSchedules })` that returns `{ valid: true }` or `{ valid: false, reason: { type, resource, time } }` (§48).
+- [x] 4.5 Implement the patient rule exactly as specified: a slot with `requiresPatient: true` must have the patient available; a slot with `requiresPatient: false` (normal GAP) must skip the patient check entirely (§10).
+- [x] 4.6 Implement the resource rule exactly as specified: a slot with `requiresResource: true` requires the assigned resource's availability for that slot; GAP steps default to `requiresResource: false`.
+- [x] 4.7 Create `services/scheduling/scheduler.service.js` with `findAvailableSchedules({ kpass, date, scheduleStart, scheduleEnd, availability, existingSchedules, patientId })` implementing the pseudocode in §8: expand, generate candidates every 15 minutes, validate each, reject any candidate whose end exceeds the working-hours window, and return `{ startTime, endTime, durationMinutes, steps[] }` for every valid candidate (§7.3, §7.4, §33).
+- [x] 4.4b Before returning candidates, filter out any candidate that overlaps an existing non-cancelled schedule for any required resource (double-booking prevention, §26).
+- [x] 4.8 Never return partial matches: a candidate is valid only when every required slot in the entire sequence passes (§9).
+- [x] 4.9 Keep the engine pure: no Mongoose models, no Express, no React inside `services/scheduling/` — accept plain objects so it can be unit tested in isolation (§51).
+- [x] 4.10 Write the unit tests required by §39/§40 in `server/src/services/scheduling/__tests__/`:
+  - [x] all resources available → schedules returned
+  - [x] doctor unavailable in one required slot → rejected
+  - [x] NMT unavailable in one required slot → rejected
+  - [x] scan unavailable in one required slot → rejected
+  - [x] patient unavailable during a service step → rejected
+  - [x] patient unavailable during a gap → still valid
+  - [x] candidate extending past working hours → rejected
+  - [x] multiple valid start times → all returned in ascending order
+  - [x] overlapping existing booking → rejected
+  - [x] duration of 20 minutes → `INVALID_DURATION` validation error
+- [x] 4.11 Run the test suite and make every test pass before moving on.
 
 ---
 
 ## Phase 5 — Availability API
 
-- [x] - [ ] 5.1 Implement `GET /api/availability?date=YYYY-MM-DD` returning the authenticated user's own availability for that date, generating the full grid from working hours if no document exists yet.
-- [x] - [ ] 5.2 Implement `GET /api/availability/:userId?date=...` allowing a user to read their own record and an admin to read anyone's; return `AUTH_FORBIDDEN` for everyone else.
-- [x] - [ ] 5.3 Implement `PUT /api/availability` accepting `{ date, slots: [{ time, available }] }`, validating that every `time` is on the 15-minute grid and inside working hours, and upserting on `(userId, date)`.
-- [x] - [ ] 5.4 Allow a user to modify only their own availability; the admin may modify any user's; reject all other cases server-side (rule 16).
-- [x] - [ ] 5.5 Audit every successful availability update with `AVAILABILITY_UPDATED`.
-- [x] - [ ] 5.6 Support bulk operations (`select all`, `clear all`) by accepting the full slot array in one `PUT`, not one request per slot.
-- [x] - [ ] 5.7 Test `PUT /api/availability` then `GET /api/availability` round-trip, plus a forbidden cross-user write attempt.
+- [x] 5.1 Implement `GET /api/availability?date=YYYY-MM-DD` returning the authenticated user's own availability for that date, generating the full grid from working hours if no document exists yet.
+- [x] 5.2 Implement `GET /api/availability/:userId?date=...` allowing a user to read their own record and an admin to read anyone's; return `AUTH_FORBIDDEN` for everyone else.
+- [x] 5.3 Implement `PUT /api/availability` accepting `{ date, slots: [{ time, available }] }`, validating that every `time` is on the 15-minute grid and inside working hours, and upserting on `(userId, date)`.
+- [x] 5.4 Allow a user to modify only their own availability; the admin may modify any user's; reject all other cases server-side (rule 16).
+- [x] 5.5 Audit every successful availability update with `AVAILABILITY_UPDATED`.
+- [x] 5.6 Support bulk operations (`select all`, `clear all`) by accepting the full slot array in one `PUT`, not one request per slot.
+- [x] 5.7 Test `PUT /api/availability` then `GET /api/availability` round-trip, plus a forbidden cross-user write attempt.
 
 ---
 
