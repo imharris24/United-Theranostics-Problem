@@ -184,14 +184,14 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 11 — Availability Grid (shared by doctor, nmt, scan, patient)
 
-- [ ] 11.1 Build a reusable `AvailabilityGrid` component that renders the day's 15-minute slots from working hours as rows (or columns) with a clear Available/Unavailable state per slot (§21).
-- [ ] 11.2 Let users click a slot to toggle its state, drag across multiple slots to bulk-toggle, and show `✓ / ✕` icons plus text so state is never communicated by color alone (§31).
-- [ ] 11.3 Provide **Select all**, **Clear all**, and **Save** controls; keep unsaved changes visibly pending and disable Save when nothing changed.
-- [ ] 11.4 Add a date picker with the selected date displayed (e.g. "Monday, October 5"), and reload the grid when the date changes.
-- [ ] 11.5 Save with one `PUT /api/availability` request containing the whole slot array; show success/error toasts and refetch after save.
-- [ ] 11.6 Make the grid responsive: full desktop table, horizontally scrollable on tablet, and a compact list on mobile for the patient experience (§44).
-- [ ] 11.7 Create the per-role availability pages (`/doctor/availability`, `/nmt/availability`, `/scan/availability`, `/patient/availability`) that all reuse `AvailabilityGrid`.
-- [ ] 11.8 Test the flow manually: change slots, save, reload the page, and confirm the state persisted.
+- [x] 11.1 Build a reusable `AvailabilityGrid` component that renders the day's 15-minute slots from working hours as rows (or columns) with a clear Available/Unavailable state per slot (§21).
+- [x] 11.2 Let users click a slot to toggle its state, drag across multiple slots to bulk-toggle, and show `✓ / ✕` icons plus text so state is never communicated by color alone (§31).
+- [x] 11.3 Provide **Select all**, **Clear all**, and **Save** controls; keep unsaved changes visibly pending and disable Save when nothing changed.
+- [x] 11.4 Add a date picker with the selected date displayed (e.g. "Monday, October 5"), and reload the grid when the date changes.
+- [x] 11.5 Save with one `PUT /api/availability` request containing the whole slot array; show success/error toasts and refetch after save.
+- [x] 11.6 Make the grid responsive: full desktop table, horizontally scrollable on tablet, and a compact list on mobile for the patient experience (§44).
+- [x] 11.7 Create the per-role availability pages (`/doctor/availability`, `/nmt/availability`, `/scan/availability`, `/patient/availability`) that all reuse `AvailabilityGrid`.
+- [x] 11.8 Test the flow manually: change slots, save, reload the page, and confirm the state persisted.
 
 ---
 
