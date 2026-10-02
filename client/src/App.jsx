@@ -5,6 +5,7 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { FullPageSpinner } from "@/components/states";
 import { LoginPage } from "@/pages/LoginPage";
 import { Placeholder } from "@/pages/Placeholder";
+import { AvailabilityPage } from "@/pages/AvailabilityPage";
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -163,16 +164,7 @@ function App() {
               />
             }
           />
-          <Route
-            path="availability"
-            element={
-              <Placeholder
-                title="My availability"
-                phase={11}
-                description="Mark 15-minute slots available or unavailable."
-              />
-            }
-          />
+          <Route path="availability" element={<AvailabilityPage />} />
           <Route
             path="schedules"
             element={
@@ -205,16 +197,7 @@ function App() {
             />
           }
         />
-        <Route
-          path="availability"
-          element={
-            <Placeholder
-              title="My availability"
-              phase={11}
-              description="Mark 15-minute slots available or unavailable."
-            />
-          }
-        />
+        <Route path="availability" element={<AvailabilityPage />} />
         <Route
           path="find-schedule"
           element={
