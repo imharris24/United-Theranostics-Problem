@@ -211,13 +211,13 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 13 — Dashboards (all five roles)
 
-- [ ] 13.1 Build the Admin dashboard: active KPasses, today's schedules, upcoming appointments, and conflicts (§29).
-- [ ] 13.2 Build the Doctor dashboard: today's schedule, current availability summary, upcoming assignments, and a link into the availability editor.
-- [ ] 13.3 Build the NMT dashboard with the same structure as the Doctor dashboard.
-- [ ] 13.4 Build the Scan dashboard: today's scan schedule, availability, and upcoming scans.
-- [ ] 13.5 Build the Patient dashboard: upcoming schedule, most recent schedule, a prominent **Find a new schedule** action, personal availability shortcut, and selected KPass.
-- [ ] 13.6 Every dashboard must show real data from the API with loading skeletons and an empty state, not placeholder text.
-- [ ] 13.7 Add a schedules list view per role (`/doctor/schedules`, `/nmt/schedules`, `/scan/schedules`, `/admin/schedules`, `/patient/schedules`) filtered to what that role is allowed to see.
+- [x] 13.1 Build the Admin dashboard: active KPasses, today's schedules, upcoming appointments, and conflicts (§29).
+- [x] 13.2 Build the Doctor dashboard: today's schedule, current availability summary, upcoming assignments, and a link into the availability editor.
+- [x] 13.3 Build the NMT dashboard with the same structure as the Doctor dashboard.
+- [x] 13.4 Build the Scan dashboard: today's scan schedule, availability, and upcoming scans.
+- [x] 13.5 Build the Patient dashboard: upcoming schedule, most recent schedule, a prominent **Find a new schedule** action, personal availability shortcut, and selected KPass.
+- [x] 13.6 Every dashboard must show real data from the API with loading skeletons and an empty state, not placeholder text.
+- [x] 13.7 Add a schedules list view per role (`/doctor/schedules`, `/nmt/schedules`, `/scan/schedules`, `/admin/schedules`, `/patient/schedules`) filtered to what that role is allowed to see.
 
 ---
 
