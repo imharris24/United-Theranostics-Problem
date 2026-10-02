@@ -174,11 +174,11 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 10 — Login Page
 
-- [ ] 10.1 Build the login page with email + password, loading state, and inline error messages.
-- [ ] 10.2 On the login screen, list the five premade accounts with an info **(i)** icon; clicking it reveals that account's password together with the note "Passwords are shown for interview purposes only." (§13).
-- [ ] 10.3 After a successful login, store the session, fetch `/api/auth/me`, and redirect to the correct role dashboard.
-- [ ] 10.4 Handle logout from the app layout, clearing client state and calling `POST /api/auth/logout`.
-- [ ] 10.5 Test all five premade accounts log in and land on their own dashboards.
+- [x] 10.1 Build the login page with email + password, loading state, and inline error messages.
+- [x] 10.2 On the login screen, list the five premade accounts with an info **(i)** icon; clicking it reveals that account's password together with the note "Passwords are shown for interview purposes only." (§13).
+- [x] 10.3 After a successful login, store the session, fetch `/api/auth/me`, and redirect to the correct role dashboard.
+- [x] 10.4 Handle logout from the app layout, clearing client state and calling `POST /api/auth/logout`.
+- [x] 10.5 Test all five premade accounts log in and land on their own dashboards.
 
 ---
 
