@@ -161,14 +161,14 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 9 — Client Foundation (auth shell, routing, API layer)
 
-- [ ] 9.1 Create `client/src/api/client.js`: an axios instance with `baseURL: '/api'`, `withCredentials: true`, and an interceptor that maps `{ error: { code } }` responses to friendly messages in one place.
-- [ ] 9.2 Create `client/src/auth/AuthContext.jsx` exposing `user`, `login()`, `logout()`, `loading`, and hydrating from `GET /api/auth/me` on mount.
-- [ ] 9.3 Add React Router with the route tree from §43 (`/login`, `/admin/*`, `/doctor/*`, `/nmt/*`, `/scan/*`, `/patient/*`).
-- [ ] 9.4 Create a `ProtectedRoute` component that checks authentication and role client-side for fast feedback, while remembering that the server is the real authority.
-- [ ] 9.5 Redirect logic: unauthenticated → `/login`; authenticated → the dashboard of their own role (`role` comes from the server, never from the URL or a form field).
-- [ ] 9.6 Wrap the app in `QueryClientProvider` and use TanStack Query for all data fetching; never call `fetch` directly inside components.
-- [ ] 9.7 Build a shared `AppLayout` with side navigation, header, user name/role badge, and logout — with nav links generated from the user's role.
-- [ ] 9.8 Add a global toast/notification system for API errors and success confirmations, translating error codes into human messages (§36).
+- [x] 9.1 Create `client/src/api/client.js`: an axios instance with `baseURL: '/api'`, `withCredentials: true`, and an interceptor that maps `{ error: { code } }` responses to friendly messages in one place.
+- [x] 9.2 Create `client/src/auth/AuthContext.jsx` exposing `user`, `login()`, `logout()`, `loading`, and hydrating from `GET /api/auth/me` on mount.
+- [x] 9.3 Add React Router with the route tree from §43 (`/login`, `/admin/*`, `/doctor/*`, `/nmt/*`, `/scan/*`, `/patient/*`).
+- [x] 9.4 Create a `ProtectedRoute` component that checks authentication and role client-side for fast feedback, while remembering that the server is the real authority.
+- [x] 9.5 Redirect logic: unauthenticated → `/login`; authenticated → the dashboard of their own role (`role` comes from the server, never from the URL or a form field).
+- [x] 9.6 Wrap the app in `QueryClientProvider` and use TanStack Query for all data fetching; never call `fetch` directly inside components.
+- [x] 9.7 Build a shared `AppLayout` with side navigation, header, user name/role badge, and logout — with nav links generated from the user's role.
+- [x] 9.8 Add a global toast/notification system for API errors and success confirmations, translating error codes into human messages (§36).
 
 ---
 
