@@ -121,16 +121,16 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 6 — KPass API (Admin only)
 
-- [ ] 6.1 Implement `GET /api/kpasses` returning active KPasses for normal users and all KPasses (including inactive) for admins.
-- [ ] 6.2 Implement `GET /api/kpasses/:id` with `KPASS_NOT_FOUND` for missing or inactive ids.
-- [ ] 6.3 Implement `POST /api/kpasses` behind `authorize("admin")` only (§15).
-- [ ] 6.4 Validate the KPass payload with Zod per §23: name required, at least one step, steps renumbered into contiguous `order` values, positive durations divisible by 15, `SERVICE` steps must have `resourceType ∈ {DOCTOR, NMT, SCAN}` and `requiresResource: true`, `GAP` steps default to `resourceType: null`, `requiresPatient: false`, `requiresResource: false`.
-- [ ] 6.5 Compute and return `totalDurationMinutes` and `totalSlots` on every KPass response so the UI never recalculates totals.
-- [ ] 6.6 Implement `PATCH /api/kpasses/:id` (admin only) with the same validation, and `DELETE /api/kpasses/:id` as a soft delete that sets `isActive: false` (§12.1).
-- [ ] 6.7 Ensure editing or deactivating a KPass never alters existing `Schedule` documents, because each schedule stores its own KPass snapshot (§20, rule 18).
-- [ ] 6.8 Audit `ADMIN_CREATED_KPASS` and `ADMIN_UPDATED_KPASS`.
-- [ ] 6.8b Test that a non-admin receives `AUTH_FORBIDDEN` on `POST`, `PATCH`, and `DELETE`.
-- [ ] 6.9 Test that an invalid duration (20 minutes) is rejected by the backend even if the frontend sent it.
+- [x] 6.1 Implement `GET /api/kpasses` returning active KPasses for normal users and all KPasses (including inactive) for admins.
+- [x] 6.2 Implement `GET /api/kpasses/:id` with `KPASS_NOT_FOUND` for missing or inactive ids.
+- [x] 6.3 Implement `POST /api/kpasses` behind `authorize("admin")` only (§15).
+- [x] 6.4 Validate the KPass payload with Zod per §23: name required, at least one step, steps renumbered into contiguous `order` values, positive durations divisible by 15, `SERVICE` steps must have `resourceType ∈ {DOCTOR, NMT, SCAN}` and `requiresResource: true`, `GAP` steps default to `resourceType: null`, `requiresPatient: false`, `requiresResource: false`.
+- [x] 6.5 Compute and return `totalDurationMinutes` and `totalSlots` on every KPass response so the UI never recalculates totals.
+- [x] 6.6 Implement `PATCH /api/kpasses/:id` (admin only) with the same validation, and `DELETE /api/kpasses/:id` as a soft delete that sets `isActive: false` (§12.1).
+- [x] 6.7 Ensure editing or deactivating a KPass never alters existing `Schedule` documents, because each schedule stores its own KPass snapshot (§20, rule 18).
+- [x] 6.8 Audit `ADMIN_CREATED_KPASS` and `ADMIN_UPDATED_KPASS`.
+- [x] 6.8b Test that a non-admin receives `AUTH_FORBIDDEN` on `POST`, `PATCH`, and `DELETE`.
+- [x] 6.9 Test that an invalid duration (20 minutes) is rejected by the backend even if the frontend sent it.
 
 ---
 

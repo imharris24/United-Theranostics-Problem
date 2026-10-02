@@ -15,6 +15,7 @@ import { attachRequestId, errorHandler, notFoundHandler } from "./middleware/err
 import { authLimiter, loginLimiter } from "./middleware/rateLimit.js";
 import authRoutes from "./routes/auth.routes.js";
 import availabilityRoutes from "./routes/availability.routes.js";
+import kpassRoutes from "./routes/kpass.routes.js";
 import { sendData } from "./utils/response.js";
 
 function readVersion() {
@@ -58,6 +59,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api", authenticate);
 
 app.use("/api/availability", availabilityRoutes);
+app.use("/api/kpasses", kpassRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
