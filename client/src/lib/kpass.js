@@ -1,3 +1,5 @@
+import { addMinutes } from "@/lib/time";
+
 export const STEP_TYPE_OPTIONS = [
   { value: "SERVICE", label: "Service" },
   { value: "GAP", label: "Gap" },
@@ -47,6 +49,20 @@ export function slotLabels(steps) {
 
 export function kpassId(kpass) {
   return kpass?.id ?? kpass?._id;
+}
+
+export function explainSteps(steps, startTime) {
+  let cursor = startTime;
+  return (steps ?? []).map((step) => {
+    const rangeStart = cursor;
+    cursor = addMinutes(cursor, Number(step.durationMinutes ?? 0));
+    const label =
+      step.type === "GAP"
+        ? "Gap"
+        : RESOURCE_TYPE_OPTIONS.find((r) => r.value === step.resourceType)
+            ?.label ?? "Service";
+    return { label, startTime: rangeStart, endTime: cursor };
+  });
 }
 
 export function toStepPayload(step) {

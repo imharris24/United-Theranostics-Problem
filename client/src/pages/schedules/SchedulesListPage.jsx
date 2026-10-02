@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { X } from "lucide-react";
-import { errorMessage } from "@/api/client";
+import { useLocation } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Ban, X } from "lucide-react";
+import { api, errorMessage } from "@/api/client";
 import { useAuth } from "@/auth/useAuth";
+import { useToast } from "@/components/useToast";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ScheduleStatusBadge } from "@/components/ScheduleStatusBadge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +17,8 @@ import {
   Skeleton,
 } from "@/components/states";
 import { useSchedules } from "@/hooks/useSchedules";
-import { formatDateLabel } from "@/lib/dates";
+import { useSettings } from "@/hooks/useSettings";
+import { businessToday, formatDateLabel } from "@/lib/dates";
 import { ROLE_LABELS } from "@/lib/roles";
 
 const STATUS_OPTIONS = [
@@ -24,27 +29,66 @@ const STATUS_OPTIONS = [
   { value: "CANCELLED", label: "Cancelled" },
 ];
 
+const PENDING_STATUSES = ["REQUESTED", "CONFIRMED"];
+
 export function SchedulesListPage() {
   const { user } = useAuth();
   const role = user?.role;
+  const location = useLocation();
+  const queryClient = useQueryClient();
+  const { success, error: showError } = useToast();
+  const settingsQuery = useSettings();
+
   const [date, setDate] = useState("");
   const [status, setStatus] = useState("");
+  const [cancelTarget, setCancelTarget] = useState(null);
 
   const query = useSchedules({ date, status });
   const hasFilters = Boolean(date || status);
+  const highlightId = location.state?.highlightId ?? null;
+
+  const cancel = useMutation({
+    mutationFn: async (schedule) => {
+      const res = await api.patch(`/schedules/${schedule.id}/cancel`);
+      return res.data.data.schedule;
+    },
+    onSuccess: () => {
+      success("Schedule cancelled.");
+      setCancelTarget(null);
+      queryClient.invalidateQueries({ queryKey: ["schedules"] });
+    },
+    onError: (err) => showError(err),
+  });
 
   const title = role === "admin" ? "All schedules" : "My schedules";
   const description =
     role === "admin"
       ? "Every schedule in the system, scoped to the active filters."
       : role === "patient"
-        ? "Your booked, past and cancelled schedules."
+        ? "Your upcoming and past schedules with status and cancellation."
         : "Schedules you participate in as an assigned resource.";
 
   function clearFilters() {
     setDate("");
     setStatus("");
   }
+
+  const today = businessToday(settingsQuery.data?.timezone);
+  const rawSchedules = query.data ?? [];
+  const orderedSchedules =
+    role === "patient" && !hasFilters && !settingsQuery.isLoading
+      ? [
+          ...rawSchedules.filter(
+            (s) => s.date >= today && PENDING_STATUSES.includes(s.status)
+          ),
+          ...rawSchedules
+            .filter(
+              (s) =>
+                !(s.date >= today && PENDING_STATUSES.includes(s.status))
+            )
+            .reverse(),
+        ]
+      : rawSchedules;
 
   return (
     <div>
@@ -98,7 +142,7 @@ export function SchedulesListPage() {
         </div>
       </div>
 
-      {query.isLoading ? (
+      {query.isLoading || settingsQuery.isLoading ? (
         <div className="space-y-2 rounded-xl border bg-card p-4">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-9 w-full" />
@@ -109,7 +153,7 @@ export function SchedulesListPage() {
           message={errorMessage(query.error)}
           onRetry={() => query.refetch()}
         />
-      ) : (query.data ?? []).length === 0 ? (
+      ) : orderedSchedules.length === 0 ? (
         <EmptyState
           title={hasFilters ? "No schedules match" : "No schedules yet"}
           description={
@@ -129,7 +173,7 @@ export function SchedulesListPage() {
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[44rem] text-sm">
+          <table className="w-full min-w-[46rem] text-sm">
             <thead>
               <tr className="border-b bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 <th className="px-4 py-2">Date</th>
@@ -138,42 +182,89 @@ export function SchedulesListPage() {
                 <th className="px-4 py-2">KPass</th>
                 <th className="px-4 py-2">Steps</th>
                 <th className="px-4 py-2">Status</th>
+                {role === "patient" ? (
+                  <th className="px-4 py-2 text-right">Actions</th>
+                ) : null}
               </tr>
             </thead>
             <tbody>
-              {(query.data ?? []).map((schedule) => (
-                <tr key={schedule.id} className="border-b last:border-b-0">
-                  <td className="whitespace-nowrap px-4 py-2">
-                    {formatDateLabel(schedule.date)}
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-2 font-mono text-xs">
-                    {schedule.startTime} – {schedule.endTime}
-                  </td>
-                  <td className="px-4 py-2">
-                    {schedule.patient?.name ?? schedule.patientId}
-                  </td>
-                  <td className="px-4 py-2">
-                    {schedule.kpass?.name ?? schedule.kpassId}
-                  </td>
-                  <td className="px-4 py-2 text-muted-foreground">
-                    {schedule.steps.length}
-                  </td>
-                  <td className="px-4 py-2">
-                    <ScheduleStatusBadge status={schedule.status} />
-                  </td>
-                </tr>
-              ))}
+              {orderedSchedules.map((schedule) => {
+                const canCancel =
+                  role === "patient" &&
+                  PENDING_STATUSES.includes(schedule.status);
+                const highlighted = schedule.id === highlightId;
+                return (
+                  <tr
+                    key={schedule.id}
+                    className={
+                      highlighted
+                        ? "border-b bg-primary/5 shadow-[inset_0_0_0_1px_var(--color-primary)] last:border-b-0"
+                        : "border-b last:border-b-0"
+                    }
+                  >
+                    <td className="whitespace-nowrap px-4 py-2">
+                      {formatDateLabel(schedule.date)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-2 font-mono text-xs">
+                      {schedule.startTime} – {schedule.endTime}
+                    </td>
+                    <td className="px-4 py-2">
+                      {schedule.patient?.name ?? schedule.patientId}
+                    </td>
+                    <td className="px-4 py-2">
+                      {schedule.kpass?.name ?? schedule.kpassId}
+                    </td>
+                    <td className="px-4 py-2 text-muted-foreground">
+                      {schedule.steps.length}
+                    </td>
+                    <td className="px-4 py-2">
+                      <ScheduleStatusBadge status={schedule.status} />
+                    </td>
+                    {role === "patient" ? (
+                      <td className="px-4 py-2">
+                        <div className="flex justify-end">
+                          {canCancel ? (
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => setCancelTarget(schedule)}
+                            >
+                              <Ban /> Cancel
+                            </Button>
+                          ) : null}
+                        </div>
+                      </td>
+                    ) : null}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
       )}
 
-      {query.data && query.data.length > 0 ? (
+      {orderedSchedules.length > 0 ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          {query.data.length} schedule{query.data.length === 1 ? "" : "s"}
+          {orderedSchedules.length} schedule
+          {orderedSchedules.length === 1 ? "" : "s"}
           {hasFilters ? " matching filters" : ""} · {ROLE_LABELS[role]} view
         </p>
       ) : null}
+
+      <ConfirmDialog
+        open={Boolean(cancelTarget)}
+        title="Cancel schedule?"
+        description={
+          cancelTarget
+            ? `${cancelTarget.kpass?.name ?? "This schedule"} on ${formatDateLabel(cancelTarget.date)} at ${cancelTarget.startTime} will be cancelled. This cannot be undone.`
+            : ""
+        }
+        confirmLabel="Cancel schedule"
+        destructive
+        pending={cancel.isPending}
+        onCancel={() => setCancelTarget(null)}
+        onConfirm={() => cancel.mutate(cancelTarget)}
+      />
     </div>
   );
 }

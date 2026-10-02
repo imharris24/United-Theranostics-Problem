@@ -12,6 +12,7 @@ import { AdminDashboardPage } from "@/pages/dashboards/AdminDashboardPage";
 import { StaffDashboardPage } from "@/pages/dashboards/StaffDashboardPage";
 import { PatientDashboardPage } from "@/pages/dashboards/PatientDashboardPage";
 import { SchedulesListPage } from "@/pages/schedules/SchedulesListPage";
+import { FindSchedulePage } from "@/pages/patient/FindSchedulePage";
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -132,16 +133,7 @@ function App() {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<PatientDashboardPage />} />
         <Route path="availability" element={<AvailabilityPage />} />
-        <Route
-          path="find-schedule"
-          element={
-            <Placeholder
-              title="Find a schedule"
-              phase={14}
-              description="Pick a date and KPass, then choose an available slot."
-            />
-          }
-        />
+        <Route path="find-schedule" element={<FindSchedulePage />} />
         <Route path="schedules" element={<SchedulesListPage />} />
       </Route>
 
