@@ -8,14 +8,14 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 0 — Project Foundations
 
-- [ ] 0.1 Read `docs/PROJECT_OVERVIEW.md` completely before writing any code, because it defines all business rules.
+- [x] 0.1 Read `docs/PROJECT_OVERVIEW.md` completely before writing any code, because it defines all business rules.
 - [ ] 0.2 Keep the current stack: React (Vite) in `client/`, Express (ESM) in `server/`, MongoDB via Mongoose, run together with `npm run dev`.
-- [ ] 0.3 Remove the placeholder `Item` demo once real models exist: delete `server/src/models/Item.js`, `server/src/routes/items.js`, the `/api/items` mount in `server/src/index.js`, and the demo UI in `client/src/App.jsx`.
-- [ ] 0.4 Install the backend dependencies the app needs: `bcryptjs`, `jsonwebtoken`, `zod`, `cookie-parser`, `helmet`, `express-rate-limit`, `mongo-sanitize` (or an equivalent sanitizer compatible with the installed Express version).
-- [ ] 0.5 Install the frontend dependencies the app needs: `react-router-dom`, `axios`, `@tanstack/react-query`, `react-hook-form`, `@hookform/resolvers`, `zod`.
-- [ ] 0.6 Add a test runner to the server workspace (`vitest`) plus `supertest` for API tests, and expose it as `npm test` in `server/package.json` and the root `package.json`.
-- [ ] 0.7 Extend `server/.env.example` with `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_ORIGIN`, `BUSINESS_TIMEZONE`, `NODE_ENV`, and the working-hours defaults; never commit `server/.env`.
-- [ ] 0.8 Decide the folder layout now and stick to it:
+- [x] 0.3 Remove the placeholder `Item` demo once real models exist: delete `server/src/models/Item.js`, `server/src/routes/items.js`, the `/api/items` mount in `server/src/index.js`, and the demo UI in `client/src/App.jsx`.
+- [x] 0.4 Install the backend dependencies the app needs: `bcryptjs`, `jsonwebtoken`, `zod`, `cookie-parser`, `helmet`, `express-rate-limit`, `mongo-sanitize` (or an equivalent sanitizer compatible with the installed Express version).
+- [x] 0.5 Install the frontend dependencies the app needs: `react-router-dom`, `axios`, `@tanstack/react-query`, `react-hook-form`, `@hookform/resolvers`, `zod`.
+- [x] 0.6 Add a test runner to the server workspace (`vitest`) plus `supertest` for API tests, and expose it as `npm test` in `server/package.json` and the root `package.json`.
+- [x] 0.7 Extend `server/.env.example` with `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_ORIGIN`, `BUSINESS_TIMEZONE`, `NODE_ENV`, and the working-hours defaults; never commit `server/.env`.
+- [x] 0.8 Decide the folder layout now and stick to it:
   ```text
   server/src/
     config/         env + constants (roles, step types, status values)
@@ -36,21 +36,21 @@ Checklist legend: `[ ]` not started, `[x]` done.
     hooks/          useAvailability, useSchedules, useKpasses
     lib/            existing utils + time constants
   ```
-- [ ] 0.9 Add shared time constants in one place on both sides: `SLOT_MINUTES = 15`, slot generation, `HH:mm` formatting/parsing, and slot-count math — never hard-code `15` inline elsewhere.
+- [x] 0.9 Add shared time constants in one place on both sides: `SLOT_MINUTES = 15`, slot generation, `HH:mm` formatting/parsing, and slot-count math — never hard-code `15` inline elsewhere.
 
 ---
 
 ## Phase 1 — Backend Skeleton & Conventions
 
-- [ ] 1.1 Create `server/src/utils/errors.js` with an `AppError` class carrying `code`, `status`, and `message`, and register a single error-handling middleware in `server/src/index.js`.
-- [ ] 1.2 Make every API response consistent: success responses as `{ "success": true, "data": ... }` and errors as `{ "success": false, "error": { "code", "message" } }`, using the error codes listed in the overview (§36).
-- [ ] 1.3 Create a `validate(schema)` middleware that validates `body`, `query`, and `params` with Zod and throws `AppError` with status 400 on failure.
-- [ ] 1.4 Create `server/src/middleware/auth.js` that reads the JWT, verifies it, loads the user, and attaches `req.user`; protect all routes except `/api/health` and `/api/auth/login`.
-- [ ] 1.5 Create `server/src/middleware/authorize.js` exposing `authorize("admin")` and `authorize(["doctor","nmt"])`, and mount it per route group so permissions live in one place (§15).
-- [ ] 1.6 Apply security middleware in `server/src/index.js`: `helmet`, CORS restricted to `CLIENT_ORIGIN` with credentials enabled, `cookie-parser`, JSON body limit, and rate limiting on `/api/auth/*`.
-- [ ] 1.7 Keep the existing `/api/health` endpoint, but include DB connection state, environment, and version.
-- [ ] 1.8 Add a `PATCH`-safe 404 handler and a global error handler that logs with a request id and never leaks stack traces when `NODE_ENV=production`.
-- [ ] 1.9 Write an API smoke test with `supertest` that boots the app (without `listen`) and asserts `/api/health` returns 200.
+- [x] 1.1 Create `server/src/utils/errors.js` with an `AppError` class carrying `code`, `status`, and `message`, and register a single error-handling middleware in `server/src/index.js`.
+- [x] 1.2 Make every API response consistent: success responses as `{ "success": true, "data": ... }` and errors as `{ "success": false, "error": { "code", "message" } }`, using the error codes listed in the overview (§36).
+- [x] 1.3 Create a `validate(schema)` middleware that validates `body`, `query`, and `params` with Zod and throws `AppError` with status 400 on failure.
+- [x] 1.4 Create `server/src/middleware/auth.js` that reads the JWT, verifies it, loads the user, and attaches `req.user`; protect all routes except `/api/health` and `/api/auth/login`.
+- [x] 1.5 Create `server/src/middleware/authorize.js` exposing `authorize("admin")` and `authorize(["doctor","nmt"])`, and mount it per route group so permissions live in one place (§15).
+- [x] 1.6 Apply security middleware in `server/src/index.js`: `helmet`, CORS restricted to `CLIENT_ORIGIN` with credentials enabled, `cookie-parser`, JSON body limit, and rate limiting on `/api/auth/*`.
+- [x] 1.7 Keep the existing `/api/health` endpoint, but include DB connection state, environment, and version.
+- [x] 1.8 Add a `PATCH`-safe 404 handler and a global error handler that logs with a request id and never leaks stack traces when `NODE_ENV=production`.
+- [x] 1.9 Write an API smoke test with `supertest` that boots the app (without `listen`) and asserts `/api/health` returns 200.
 
 ---
 

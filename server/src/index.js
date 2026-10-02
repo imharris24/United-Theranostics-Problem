@@ -1,40 +1,71 @@
 import "dotenv/config";
-import express from "express";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import cookieParser from "cookie-parser";
 import cors from "cors";
+import express from "express";
+import mongoSanitize from "express-mongo-sanitize";
+import helmet from "helmet";
 import mongoose from "mongoose";
+import { env } from "./config/env.js";
 import { connectDB } from "./db.js";
-import itemsRouter from "./routes/items.js";
+import { authenticate } from "./middleware/auth.js";
+import { attachRequestId, errorHandler, notFoundHandler } from "./middleware/error.js";
+import { authLimiter, loginLimiter } from "./middleware/rateLimit.js";
+import { sendData } from "./utils/response.js";
 
-const PORT = process.env.PORT || 5000;
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/united_theranostics";
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
+function readVersion() {
+  try {
+    const pkg = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf8")
+    );
+    return pkg.version ?? "0.0.0";
+  } catch {
+    return "0.0.0";
+  }
+}
+
+const DB_STATES = ["disconnected", "connected", "connecting", "disconnecting"];
+const APP_VERSION = readVersion();
 
 const app = express();
 
-app.use(cors({ origin: CLIENT_ORIGIN }));
-app.use(express.json());
+app.disable("x-powered-by");
+app.use(attachRequestId);
+app.use(helmet());
+app.use(cors({ origin: env.clientOrigin, credentials: true }));
+app.use(express.json({ limit: "10kb" }));
+app.use(cookieParser());
+app.use(mongoSanitize());
 
 app.get("/api/health", (_req, res) => {
-  res.json({
+  sendData(res, {
     status: "ok",
-    db: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    db: DB_STATES[mongoose.connection.readyState] ?? "disconnected",
+    env: env.nodeEnv,
+    version: APP_VERSION,
     uptime: process.uptime(),
   });
 });
 
-app.use("/api/items", itemsRouter);
+app.use("/api/auth/login", loginLimiter);
+app.use("/api/auth", authLimiter);
 
-app.use((_req, res) => {
-  res.status(404).json({ error: "Not found" });
-});
+app.use("/api", authenticate);
 
-app.use((err, _req, res, _next) => {
-  console.error("[api]", err);
-  const status = err.name === "ValidationError" || err.name === "CastError" ? 400 : 500;
-  res.status(status).json({ error: err.message || "Internal server error" });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
-app.listen(PORT, () => {
-  console.log(`[api] listening on http://localhost:${PORT}`);
-  connectDB(MONGODB_URI);
-});
+const isMain =
+  process.argv[1] &&
+  fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+
+if (isMain) {
+  app.listen(env.port, () => {
+    console.log(`[api] listening on http://localhost:${env.port}`);
+    connectDB(env.mongodbUri);
+  });
+}
+
+export default app;
