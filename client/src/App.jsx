@@ -6,6 +6,8 @@ import { FullPageSpinner } from "@/components/states";
 import { LoginPage } from "@/pages/LoginPage";
 import { Placeholder } from "@/pages/Placeholder";
 import { AvailabilityPage } from "@/pages/AvailabilityPage";
+import { KPassListPage } from "@/pages/kpasses/KPassListPage";
+import { KPassEditorPage } from "@/pages/kpasses/KPassEditorPage";
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -51,36 +53,9 @@ function App() {
             />
           }
         />
-        <Route
-          path="kpasses"
-          element={
-            <Placeholder
-              title="KPasses"
-              phase={12}
-              description="The KPass list with create, edit and deactivate actions."
-            />
-          }
-        />
-        <Route
-          path="kpasses/new"
-          element={
-            <Placeholder
-              title="New KPass"
-              phase={12}
-              description="The visual KPass builder."
-            />
-          }
-        />
-        <Route
-          path="kpasses/:id"
-          element={
-            <Placeholder
-              title="Edit KPass"
-              phase={12}
-              description="The visual KPass builder."
-            />
-          }
-        />
+        <Route path="kpasses" element={<KPassListPage />} />
+        <Route path="kpasses/new" element={<KPassEditorPage />} />
+        <Route path="kpasses/:id" element={<KPassEditorPage />} />
         <Route
           path="availability"
           element={
