@@ -223,14 +223,14 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 14 — Patient Scheduling Flow
 
-- [ ] 14.1 Build `/patient/find-schedule` as a stepped flow: select date → select KPass → **Find Available Slots** (§24).
-- [ ] 14.2 Call `POST /api/schedules/search` and render the returned slots as selectable cards showing `09:00 → 12:45` and the duration.
-- [ ] 14.3 Add an expandable explanation per slot that lists each KPass step with its time range and a ✓, so the result is explainable (§47).
-- [ ] 14.4 On selection, show a confirmation summary (date, KPass, start, end, duration) before booking.
-- [ ] 14.5 Confirm with `POST /api/schedules`; on `SCHEDULE_CONFLICT`, show "The selected schedule is no longer available.", invalidate the query, and refresh the slot list instead of failing silently (§25, §36).
-- [ ] 14.6 On success, redirect to `/patient/schedules` with the new schedule highlighted.
-- [ ] 14.7 Build `/patient/schedules` listing upcoming and past schedules with status badges and a cancel action where permitted (§12.5).
-- [ ] 14.8 Guard the whole flow so a patient can never book a slot that fails validation — the server enforces this regardless of what the UI shows (rule 11, §25).
+- [x] 14.1 Build `/patient/find-schedule` as a stepped flow: select date → select KPass → **Find Available Slots** (§24).
+- [x] 14.2 Call `POST /api/schedules/search` and render the returned slots as selectable cards showing `09:00 → 12:45` and the duration.
+- [x] 14.3 Add an expandable explanation per slot that lists each KPass step with its time range and a ✓, so the result is explainable (§47).
+- [x] 14.4 On selection, show a confirmation summary (date, KPass, start, end, duration) before booking.
+- [x] 14.5 Confirm with `POST /api/schedules`; on `SCHEDULE_CONFLICT`, show "The selected schedule is no longer available.", invalidate the query, and refresh the slot list instead of failing silently (§25, §36).
+- [x] 14.6 On success, redirect to `/patient/schedules` with the new schedule highlighted.
+- [x] 14.7 Build `/patient/schedules` listing upcoming and past schedules with status badges and a cancel action where permitted (§12.5).
+- [x] 14.8 Guard the whole flow so a patient can never book a slot that fails validation — the server enforces this regardless of what the UI shows (rule 11, §25).
 
 ---
 
