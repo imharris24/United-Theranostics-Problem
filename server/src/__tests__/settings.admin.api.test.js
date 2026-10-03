@@ -130,6 +130,38 @@ describe("Settings, admin dashboard, diagnostics and audit API", () => {
     }
   });
 
+  it("lets admins list active users for availability and diagnostics pickers", async () => {
+    const res = await request(app)
+      .get("/api/admin/users")
+      .set("Cookie", cookies.admin);
+
+    expect(res.status).toBe(200);
+
+    const list = res.body.data.users;
+    expect(Array.isArray(list)).toBe(true);
+    expect(list.length).toBeGreaterThanOrEqual(5);
+    expect(list.map((user) => user.role)).toContain("admin");
+    expect(list.map((user) => user.role)).toContain("patient");
+
+    for (const user of list) {
+      expect(user).toMatchObject({
+        id: expect.any(String),
+        name: expect.any(String),
+        email: expect.any(String),
+        role: expect.any(String),
+      });
+    }
+  });
+
+  it("rejects user listing from non-admin users", async () => {
+    const res = await request(app)
+      .get("/api/admin/users")
+      .set("Cookie", cookies.doctor);
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe("AUTH_FORBIDDEN");
+  });
+
   it("returns working hours and timezone to any authenticated user", async () => {
     const res = await request(app)
       .get("/api/settings")

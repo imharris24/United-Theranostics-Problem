@@ -236,11 +236,11 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 15 — Admin Schedule Management
 
-- [ ] 15.1 Build `/admin/schedules` with filters for date, status, and role participant, plus a clear table of schedules (§30: compact, readable, status badges).
-- [ ] 15.2 Build a schedule detail view showing the full step timeline with each step's resource, start/end times, and status.
-- [ ] 15.3 Add the availability overview page (`/admin/availability`) where the admin can view and edit any user's availability using the shared `AvailabilityGrid`.
-- [ ] 15.4 Add the diagnostics view (from §8.4) so an admin can run a search and see rejected candidates with reasons.
-- [ ] 15.5 Add the audit log view (`/admin` area) listing recent actions with actor, action, entity, and time.
+- [x] 15.1 Build `/admin/schedules` with filters for date, status, and role participant, plus a clear table of schedules (§30: compact, readable, status badges).
+- [x] 15.2 Build a schedule detail view showing the full step timeline with each step's resource, start/end times, and status.
+- [x] 15.3 Add the availability overview page (`/admin/availability`) where the admin can view and edit any user's availability using the shared `AvailabilityGrid`.
+- [x] 15.4 Add the diagnostics view (from §8.4) so an admin can run a search and see rejected candidates with reasons.
+- [x] 15.5 Add the audit log view (`/admin` area) listing recent actions with actor, action, entity, and time.
 
 ---
 

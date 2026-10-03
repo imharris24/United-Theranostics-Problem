@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Ban, X } from "lucide-react";
+import { Ban, Eye, X } from "lucide-react";
 import { api, errorMessage } from "@/api/client";
 import { useAuth } from "@/auth/useAuth";
 import { useToast } from "@/components/useToast";
@@ -29,6 +29,13 @@ const STATUS_OPTIONS = [
   { value: "CANCELLED", label: "Cancelled" },
 ];
 
+const PARTICIPANT_OPTIONS = [
+  { value: "", label: "Any participant" },
+  { value: "DOCTOR", label: "Doctor" },
+  { value: "NMT", label: "NMT" },
+  { value: "SCAN", label: "Scan" },
+];
+
 const PENDING_STATUSES = ["REQUESTED", "CONFIRMED"];
 
 export function SchedulesListPage() {
@@ -41,10 +48,11 @@ export function SchedulesListPage() {
 
   const [date, setDate] = useState("");
   const [status, setStatus] = useState("");
+  const [participant, setParticipant] = useState("");
   const [cancelTarget, setCancelTarget] = useState(null);
 
   const query = useSchedules({ date, status });
-  const hasFilters = Boolean(date || status);
+  const hasFilters = Boolean(date || status || (role === "admin" && participant));
   const highlightId = location.state?.highlightId ?? null;
 
   const cancel = useMutation({
@@ -71,6 +79,7 @@ export function SchedulesListPage() {
   function clearFilters() {
     setDate("");
     setStatus("");
+    setParticipant("");
   }
 
   const today = businessToday(settingsQuery.data?.timezone);
@@ -89,6 +98,15 @@ export function SchedulesListPage() {
             .reverse(),
         ]
       : rawSchedules;
+
+  const visibleSchedules = orderedSchedules.filter(
+    (s) =>
+      role !== "admin" ||
+      !participant ||
+      (s.steps ?? []).some((step) => step.resourceType === participant)
+  );
+
+  const showActions = role === "patient" || role === "admin";
 
   return (
     <div>
@@ -140,6 +158,28 @@ export function SchedulesListPage() {
             ))}
           </Select>
         </div>
+        {role === "admin" ? (
+          <div>
+            <label
+              htmlFor="schedule-participant"
+              className="mb-1 block text-xs font-medium text-muted-foreground"
+            >
+              Participant role
+            </label>
+            <Select
+              id="schedule-participant"
+              value={participant}
+              onChange={(event) => setParticipant(event.target.value)}
+              className="w-44"
+            >
+              {PARTICIPANT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+        ) : null}
       </div>
 
       {query.isLoading || settingsQuery.isLoading ? (
@@ -153,12 +193,12 @@ export function SchedulesListPage() {
           message={errorMessage(query.error)}
           onRetry={() => query.refetch()}
         />
-      ) : orderedSchedules.length === 0 ? (
+      ) : visibleSchedules.length === 0 ? (
         <EmptyState
           title={hasFilters ? "No schedules match" : "No schedules yet"}
           description={
             hasFilters
-              ? "Try a different date or status filter."
+              ? "Try a different date, status, or participant filter."
               : role === "patient"
                 ? "Booked schedules will appear here."
                 : "Assigned schedules will appear here."
@@ -182,13 +222,13 @@ export function SchedulesListPage() {
                 <th className="px-4 py-2">KPass</th>
                 <th className="px-4 py-2">Steps</th>
                 <th className="px-4 py-2">Status</th>
-                {role === "patient" ? (
+                {showActions ? (
                   <th className="px-4 py-2 text-right">Actions</th>
                 ) : null}
               </tr>
             </thead>
             <tbody>
-              {orderedSchedules.map((schedule) => {
+              {visibleSchedules.map((schedule) => {
                 const canCancel =
                   role === "patient" &&
                   PENDING_STATUSES.includes(schedule.status);
@@ -220,9 +260,20 @@ export function SchedulesListPage() {
                     <td className="px-4 py-2">
                       <ScheduleStatusBadge status={schedule.status} />
                     </td>
-                    {role === "patient" ? (
+                    {showActions ? (
                       <td className="px-4 py-2">
-                        <div className="flex justify-end">
+                        <div className="flex justify-end gap-2">
+                          {role === "admin" ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              asChild
+                            >
+                              <Link to={`/admin/schedules/${schedule.id}`}>
+                                <Eye /> View
+                              </Link>
+                            </Button>
+                          ) : null}
                           {canCancel ? (
                             <Button
                               variant="destructive"
@@ -243,10 +294,10 @@ export function SchedulesListPage() {
         </div>
       )}
 
-      {orderedSchedules.length > 0 ? (
+      {visibleSchedules.length > 0 ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          {orderedSchedules.length} schedule
-          {orderedSchedules.length === 1 ? "" : "s"}
+          {visibleSchedules.length} schedule
+          {visibleSchedules.length === 1 ? "" : "s"}
           {hasFilters ? " matching filters" : ""} · {ROLE_LABELS[role]} view
         </p>
       ) : null}

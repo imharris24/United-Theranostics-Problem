@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   dashboardHandler,
   diagnosticsHandler,
+  usersHandler,
 } from "../controllers/admin.controller.js";
 import { authorize } from "../middleware/authorize.js";
 import { validate } from "../middleware/validate.js";
@@ -30,6 +31,8 @@ const diagnosticsBody = z.object({
 const router = Router();
 
 router.get("/dashboard", authorize("admin"), dashboardHandler);
+
+router.get("/users", authorize("admin"), usersHandler);
 
 router.post(
   "/diagnostics",

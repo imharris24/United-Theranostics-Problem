@@ -4,7 +4,6 @@ import { AppLayout } from "@/components/AppLayout";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { FullPageSpinner } from "@/components/states";
 import { LoginPage } from "@/pages/LoginPage";
-import { Placeholder } from "@/pages/Placeholder";
 import { AvailabilityPage } from "@/pages/AvailabilityPage";
 import { KPassListPage } from "@/pages/kpasses/KPassListPage";
 import { KPassEditorPage } from "@/pages/kpasses/KPassEditorPage";
@@ -13,6 +12,11 @@ import { StaffDashboardPage } from "@/pages/dashboards/StaffDashboardPage";
 import { PatientDashboardPage } from "@/pages/dashboards/PatientDashboardPage";
 import { SchedulesListPage } from "@/pages/schedules/SchedulesListPage";
 import { FindSchedulePage } from "@/pages/patient/FindSchedulePage";
+import { ScheduleDetailPage } from "@/pages/admin/ScheduleDetailPage";
+import { AdminAvailabilityPage } from "@/pages/admin/AdminAvailabilityPage";
+import { AdminDiagnosticsPage } from "@/pages/admin/AdminDiagnosticsPage";
+import { AdminAuditPage } from "@/pages/admin/AdminAuditPage";
+import { AdminSettingsPage } from "@/pages/admin/AdminSettingsPage";
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -52,57 +56,12 @@ function App() {
         <Route path="kpasses" element={<KPassListPage />} />
         <Route path="kpasses/new" element={<KPassEditorPage />} />
         <Route path="kpasses/:id" element={<KPassEditorPage />} />
-        <Route
-          path="availability"
-          element={
-            <Placeholder
-              title="User availability"
-              phase={15}
-              description="View and edit any user's availability."
-            />
-          }
-        />
+        <Route path="availability" element={<AdminAvailabilityPage />} />
         <Route path="schedules" element={<SchedulesListPage />} />
-        <Route
-          path="schedules/:id"
-          element={
-            <Placeholder
-              title="Schedule detail"
-              phase={15}
-              description="The full step timeline for one schedule."
-            />
-          }
-        />
-        <Route
-          path="diagnostics"
-          element={
-            <Placeholder
-              title="Scheduling diagnostics"
-              phase={15}
-              description="Run a search and inspect rejected candidates."
-            />
-          }
-        />
-        <Route
-          path="audit"
-          element={
-            <Placeholder
-              title="Audit log"
-              phase={15}
-              description="Recent actions with actor, action and time."
-            />
-          }
-        />
-        <Route
-          path="settings"
-          element={
-            <Placeholder
-              title="Settings"
-              phase={15}
-              description="Working hours and business timezone."
-            />
-          }
-        />
+        <Route path="schedules/:id" element={<ScheduleDetailPage />} />
+        <Route path="diagnostics" element={<AdminDiagnosticsPage />} />
+        <Route path="audit" element={<AdminAuditPage />} />
+        <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
 
       {["doctor", "nmt", "scan"].map((role) => (
