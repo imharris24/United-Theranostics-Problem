@@ -38,6 +38,7 @@ const APP_VERSION = readVersion();
 const app = express();
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 app.use(attachRequestId);
 app.use(helmet());
 app.use(cors({ origin: env.clientOrigin, credentials: true }));

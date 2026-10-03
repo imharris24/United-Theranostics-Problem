@@ -2,3 +2,4 @@ node_modules/
 dist/
 *.log
 tick.cjs
+.DS_Store

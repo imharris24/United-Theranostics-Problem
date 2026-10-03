@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { AuthContext } from "./context.js";
 
@@ -6,6 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const sessionRef = useRef(0);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     let cancelled = false;
