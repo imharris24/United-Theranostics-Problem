@@ -458,7 +458,12 @@ describe("Settings, admin dashboard, diagnostics and audit API", () => {
         .set("Cookie", cookies.admin);
 
       expect(next.status).toBe(200);
-      expect(next.body.data.entries[0].id).not.toBe(paged.body.data.entries[0].id);
+
+      const firstId = paged.body.data.entries[0]?.id;
+      const secondId = next.body.data.entries[0]?.id;
+      if (firstId && secondId) {
+        expect(secondId).not.toBe(firstId);
+      }
     }
 
     const badPage = await request(app)

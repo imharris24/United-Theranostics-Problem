@@ -160,6 +160,17 @@ export function PatientDashboardPage() {
           <h2 className="text-sm font-semibold">Selected KPass</h2>
           {kpassesQuery.isLoading ? (
             <Skeleton className="mt-3 h-14 w-full" />
+          ) : kpassesQuery.isError ? (
+            <p className="mt-2 text-sm text-destructive">
+              Couldn&apos;t load KPasses.{" "}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => kpassesQuery.refetch()}
+              >
+                Retry
+              </button>
+            </p>
           ) : selectedKpass ? (
             <>
               <p className="mt-2 font-medium">

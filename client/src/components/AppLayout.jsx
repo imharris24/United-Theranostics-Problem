@@ -92,7 +92,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-dvh bg-background">
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b bg-card px-4 md:hidden">
+      <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b bg-card px-4 lg:hidden">
         <Button
           variant="ghost"
           size="icon"
@@ -119,15 +119,15 @@ export function AppLayout() {
         <button
           type="button"
           aria-label="Close navigation"
-          className="fixed inset-0 z-40 bg-black/40 md:hidden"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           onClick={() => setOpen(false)}
         />
       ) : null}
 
-      <div className="md:flex">
+      <div className="lg:flex">
         <aside
           className={cn(
-            "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card p-4 transition-transform md:sticky md:top-0 md:h-dvh md:translate-x-0",
+            "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card p-4 transition-transform lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0",
             open ? "translate-x-0" : "-translate-x-full"
           )}
         >
@@ -141,7 +141,7 @@ export function AppLayout() {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="lg:hidden"
               aria-label="Close navigation"
               onClick={() => setOpen(false)}
             >

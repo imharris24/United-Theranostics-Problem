@@ -22,9 +22,7 @@ const GHOST_ID = "0123456789abcdef01234567";
 
 let selfUser;
 let otherUser;
-let adminUser;
 let selfCookie;
-let otherCookie;
 let adminCookie;
 let date;
 let dayWindow;
@@ -60,7 +58,7 @@ describe("Availability API", () => {
       passwordHash: bcrypt.hashSync(PASSWORD, 10),
       role: "nmt",
     });
-    adminUser = await User.create({
+    await User.create({
       name: "Availability Admin",
       email: ADMIN_EMAIL,
       passwordHash: bcrypt.hashSync(PASSWORD, 10),
@@ -68,7 +66,6 @@ describe("Availability API", () => {
     });
 
     selfCookie = cookieFrom(await loginAs(SELF_EMAIL, PASSWORD));
-    otherCookie = cookieFrom(await loginAs(OTHER_EMAIL, PASSWORD));
     adminCookie = cookieFrom(await loginAs(ADMIN_EMAIL, PASSWORD));
 
     const settings = await getAppSettings();

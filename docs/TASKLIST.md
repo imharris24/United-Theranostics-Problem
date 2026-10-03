@@ -246,11 +246,11 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 16 — Consistency, Polish, and UI Direction
 
-- [ ] 16.1 Apply one visual direction across all pages: clean light background, strong typography, dark text, one primary accent, soft borders, rounded cards (§30) — avoid gradients and decorative animation.
-- [ ] 16.2 Standardize status colors and badges: Available → positive, Unavailable → neutral/danger, Selected → primary, Conflict → warning, Confirmed → positive, Cancelled → muted, always paired with text/icon (§31).
-- [ ] 16.3 Make every page responsive: side nav collapses on tablet; patient pages prioritize schedule selection, availability, and today's appointments on mobile (§44).
-- [ ] 16.4 Add loading, empty, and error states to every data view; no page may show raw JSON or an unhandled exception.
-- [ ] 16.5 Run `npm run lint` and fix all reported issues; keep `npm run build` green.
+- [x] 16.1 Apply one visual direction across all pages: clean light background, strong typography, dark text, one primary accent, soft borders, rounded cards (§30) — avoid gradients and decorative animation.
+- [x] 16.2 Standardize status colors and badges: Available → positive, Unavailable → neutral/danger, Selected → primary, Conflict → warning, Confirmed → positive, Cancelled → muted, always paired with text/icon (§31).
+- [x] 16.3 Make every page responsive: side nav collapses on tablet; patient pages prioritize schedule selection, availability, and today's appointments on mobile (§44).
+- [x] 16.4 Add loading, empty, and error states to every data view; no page may show raw JSON or an unhandled exception.
+- [x] 16.5 Run `npm run lint` and fix all reported issues; keep `npm run build` green.
 
 ---
 
