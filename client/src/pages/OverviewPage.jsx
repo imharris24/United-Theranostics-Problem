@@ -23,22 +23,22 @@ const EXAMPLE_STEPS = [
 const EXAMPLE_DAY = { start: "09:00", end: "13:00" };
 
 const EXAMPLE_AVAILABILITY = [
-  { time: "09:00", values: [0, 1, 1, 0] },
-  { time: "09:15", values: [0, 1, 1, 0] },
-  { time: "09:30", values: [0, 1, 1, 0] },
+  { time: "09:00", values: [0, 1, 0, 0] },
+  { time: "09:15", values: [0, 1, 0, 0] },
+  { time: "09:30", values: [0, 1, 0, 0] },
   { time: "09:45", values: [1, 0, 1, 0] },
   { time: "10:00", values: [1, 0, 1, 0] },
   { time: "10:15", values: [1, 1, 1, 1] },
   { time: "10:30", values: [1, 1, 1, 1] },
   { time: "10:45", values: [1, 1, 1, 1] },
   { time: "11:00", values: [1, 1, 1, 1] },
-  { time: "11:15", values: [1, 1, 0, 0] },
-  { time: "11:30", values: [1, 1, 0, 0] },
-  { time: "11:45", values: [1, 1, 0, 0] },
-  { time: "12:00", values: [1, 1, 0, 0] },
+  { time: "11:15", values: [1, 0, 0, 0] },
+  { time: "11:30", values: [1, 0, 0, 0] },
+  { time: "11:45", values: [1, 0, 0, 0] },
+  { time: "12:00", values: [1, 0, 0, 0] },
   { time: "12:15", values: [0, 1, 1, 0] },
   { time: "12:30", values: [0, 1, 1, 0] },
-  { time: "12:45", values: [1, 1, 1, 1] },
+  { time: "12:45", values: [1, 1, 1, 0] },
 ];
 
 const AVAILABILITY_COLUMNS = ["Doctor", "NMT", "Scan", "Patient"];
@@ -51,7 +51,7 @@ function binaryCell(value, isSolution) {
   if (value === 0) {
     return (
       <td
-        className={`bg-emerald-50 px-3 py-1.5 text-center font-mono font-semibold text-emerald-700${ring}`}
+        className={`px-3 py-1.5 text-center font-mono font-semibold text-emerald-700 ${isSolution ? "bg-emerald-100" : "bg-emerald-50"}${ring}`}
       >
         0
       </td>
@@ -59,7 +59,7 @@ function binaryCell(value, isSolution) {
   }
   return (
     <td
-      className={`bg-rose-50 px-3 py-1.5 text-center font-mono font-semibold text-rose-700${ring}`}
+      className={`px-3 py-1.5 text-center font-mono font-semibold text-rose-700 ${isSolution ? "bg-rose-100" : "bg-rose-50"}${ring}`}
     >
       1
     </td>
@@ -257,7 +257,7 @@ export function OverviewPage() {
                 1 unavailable
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="size-3 rounded-sm bg-emerald-50 ring-2 ring-inset ring-emerald-600" />
+                <span className="size-3 rounded-sm bg-emerald-100 ring-2 ring-inset ring-emerald-600" />
                 Solution cells
               </span>
             </div>
@@ -305,8 +305,9 @@ export function OverviewPage() {
             </table>
             <p className="mt-3 text-xs leading-5 text-muted-foreground">
               The whole example day, 09:00–13:00, in 15-minute slots. Ringed
-              cells are exactly the ones the solution below checks — the gap
-              rows stay untouched because gaps need nobody.
+              cells are exactly the ones the solution below checks — other
+              green 0s are available at times it doesn't need, and gap rows
+              stay untouched because gaps need nobody.
             </p>
           </div>
         </div>
