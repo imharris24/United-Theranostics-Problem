@@ -110,19 +110,7 @@ export function KPassListPage() {
                 const id = kpassId(kpass);
                 return (
                   <tr key={id} className="border-b last:border-b-0">
-                    <td className="px-3 py-2 font-medium">
-                      <div className="flex items-center gap-2">
-                        {kpass.name}
-                        {kpass.description ? (
-                          <span
-                            className="max-w-40 truncate text-xs font-normal text-muted-foreground"
-                            title={kpass.description}
-                          >
-                            {kpass.description}
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
+                    <td className="px-3 py-2 font-medium">{kpass.name}</td>
                     <td className="px-3 py-2 text-muted-foreground">
                       {formatMinutes(totalMinutes(kpass.steps))}
                     </td>

@@ -104,7 +104,7 @@ function evaluateDay(steps, rows, day) {
       windowRejected.push(time);
       continue;
     }
-    const failure = findFirstFailure(steps, start, rowByTime);
+    const failure = findFirstFailure(steps, time, rowByTime);
     if (failure) cellsRejected.push({ time, reason: failure });
     else valid.push(time);
   }
