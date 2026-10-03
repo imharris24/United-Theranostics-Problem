@@ -31,20 +31,25 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    const res = await api.post("/auth/login", { email, password });
-    sessionRef.current += 1;
-    setUser(res.data.data.user);
-    setLoading(false);
-    return res.data.data.user;
-  }, []);
+  const login = useCallback(
+    async (email, password) => {
+      const res = await api.post("/auth/login", { email, password });
+      sessionRef.current += 1;
+      queryClient.clear();
+      setUser(res.data.data.user);
+      setLoading(false);
+      return res.data.data.user;
+    },
+    [queryClient]
+  );
 
   const logout = useCallback(async () => {
     sessionRef.current += 1;
     await api.post("/auth/logout").catch(() => undefined);
+    queryClient.clear();
     setUser(null);
     setLoading(false);
-  }, []);
+  }, [queryClient]);
 
   const value = useMemo(
     () => ({ user, loading, login, logout }),
