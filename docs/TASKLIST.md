@@ -270,10 +270,10 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 18 — Documentation & Delivery
 
-- [ ] 18.1 Update `README.md`: setup, env vars, seed command, run commands, test command, folder structure, and the current API table (replace the `/api/items` row with the real endpoints).
-- [ ] 18.2 Document the five premade accounts and their roles (emails only; passwords come from the seed and the login-screen info icon).
-- [ ] 18.3 Write a short `docs/API.md` listing every endpoint with method, auth/role requirement, request body, and response shape.
-- [ ] 18.4 Commit the work in logical commits (one per phase or feature), with clear messages, only after verifying lint, build, and tests pass.
+- [x] 18.1 Update `README.md`: setup, env vars, seed command, run commands, test command, folder structure, and the current API table (replace the `/api/items` row with the real endpoints).
+- [x] 18.2 Document the five premade accounts and their roles (emails only; passwords come from the seed and the login-screen info icon).
+- [x] 18.3 Write a short `docs/API.md` listing every endpoint with method, auth/role requirement, request body, and response shape.
+- [x] 18.4 Commit the work in logical commits (one per phase or feature), with clear messages, only after verifying lint, build, and tests pass.
 
 ---
 
