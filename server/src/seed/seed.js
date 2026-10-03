@@ -57,7 +57,6 @@ async function seedKPass() {
   }
 
   kpass.steps = KPASS.steps;
-  kpass.isActive = true;
   await kpass.save();
 
   console.log(

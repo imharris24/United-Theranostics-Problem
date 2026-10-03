@@ -33,7 +33,6 @@ let doctorUser;
 let adminCookie;
 let doctorCookie;
 let kpassId;
-let inactiveKpassId;
 
 function loginAs(email, password) {
   return request(app).post("/api/auth/login").send({ email, password });
@@ -151,7 +150,6 @@ describe("KPass API", () => {
 
     expect(kpass.totalDurationMinutes).toBe(105);
     expect(kpass.totalSlots).toBe(7);
-    expect(kpass.isActive).toBe(true);
 
     const audit = await AuditLog.findOne({
       actorUserId: adminUser._id,
@@ -216,25 +214,13 @@ describe("KPass API", () => {
     expect(saved).toBe(1);
   });
 
-  it("lists active KPasses for users and everything for admins", async () => {
-    const inactive = await KPass.create({
-      name: "KP API Test Inactive",
-      steps: [{ type: "GAP", durationMinutes: 15 }],
-      createdBy: adminUser._id,
-      isActive: false,
-    });
-    inactiveKpassId = String(inactive._id);
-
+  it("lists KPasses for users and admins alike", async () => {
     const asUser = await request(app)
       .get("/api/kpasses")
       .set("Cookie", doctorCookie);
     expect(asUser.status).toBe(200);
     const userIds = asUser.body.data.kpasses.map((kpass) => kpass.id);
     expect(userIds).toContain(kpassId);
-    expect(userIds).not.toContain(inactiveKpassId);
-    expect(
-      asUser.body.data.kpasses.every((kpass) => kpass.isActive === true)
-    ).toBe(true);
     expect(
       asUser.body.data.kpasses.every(
         (kpass) => typeof kpass.totalDurationMinutes === "number"
@@ -247,10 +233,9 @@ describe("KPass API", () => {
     expect(asAdmin.status).toBe(200);
     const adminIds = asAdmin.body.data.kpasses.map((kpass) => kpass.id);
     expect(adminIds).toContain(kpassId);
-    expect(adminIds).toContain(inactiveKpassId);
   });
 
-  it("returns KPASS_NOT_FOUND for missing and inactive ids", async () => {
+  it("returns KPASS_NOT_FOUND for missing ids", async () => {
     const active = await request(app)
       .get(`/api/kpasses/${kpassId}`)
       .set("Cookie", doctorCookie);
@@ -262,12 +247,6 @@ describe("KPass API", () => {
       .set("Cookie", doctorCookie);
     expect(missing.status).toBe(404);
     expect(missing.body.error.code).toBe("KPASS_NOT_FOUND");
-
-    const inactive = await request(app)
-      .get(`/api/kpasses/${inactiveKpassId}`)
-      .set("Cookie", adminCookie);
-    expect(inactive.status).toBe(404);
-    expect(inactive.body.error.code).toBe("KPASS_NOT_FOUND");
   });
 
   it("updates via PATCH with recomputed totals and an audit entry", async () => {
@@ -342,13 +321,14 @@ describe("KPass API", () => {
       .set("Cookie", adminCookie);
     expect(remove.status).toBe(200);
     expect(remove.body.data.deleted).toBe(true);
+    expect(await KPass.findById(kpassId)).toBeNull();
 
     const afterDelete = await Schedule.findById(schedule._id).lean();
     expect(afterDelete).toBeTruthy();
     expect(JSON.parse(JSON.stringify(afterDelete.steps))).toEqual(before);
   });
 
-  it("hides a deactivated KPass from users while admins still see it", async () => {
+  it("keeps a deleted KPass out of lists and direct fetch", async () => {
     const asUser = await request(app)
       .get("/api/kpasses")
       .set("Cookie", doctorCookie);
@@ -359,11 +339,9 @@ describe("KPass API", () => {
     const asAdmin = await request(app)
       .get("/api/kpasses")
       .set("Cookie", adminCookie);
-    const listed = asAdmin.body.data.kpasses.find(
-      (kpass) => kpass.id === kpassId
+    expect(asAdmin.body.data.kpasses.map((kpass) => kpass.id)).not.toContain(
+      kpassId
     );
-    expect(listed).toBeTruthy();
-    expect(listed.isActive).toBe(false);
 
     const direct = await request(app)
       .get(`/api/kpasses/${kpassId}`)

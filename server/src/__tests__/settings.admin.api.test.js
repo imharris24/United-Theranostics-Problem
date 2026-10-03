@@ -54,7 +54,6 @@ describe("Settings, admin dashboard and diagnostics API", () => {
 
     const kpass = await KPass.findOne({
       name: "Example Theranostics Pathway",
-      isActive: true,
     }).lean();
 
     if (!kpass) {

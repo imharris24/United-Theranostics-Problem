@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, RotateCcw, PowerOff } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { api, errorMessage } from "@/api/client";
 import { useToast } from "@/components/useToast";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import {
@@ -33,21 +32,12 @@ export function KPassListPage() {
     },
   });
 
-  const toggle = useMutation({
-    mutationFn: async ({ kpass, mode }) => {
-      const id = kpassId(kpass);
-      if (mode === "deactivate") {
-        await api.delete(`/kpasses/${id}`);
-      } else {
-        await api.patch(`/kpasses/${id}`, { isActive: true });
-      }
+  const remove = useMutation({
+    mutationFn: async (kpass) => {
+      await api.delete(`/kpasses/${kpassId(kpass)}`);
     },
-    onSuccess: (_data, variables) => {
-      success(
-        variables.mode === "deactivate"
-          ? `"${variables.kpass.name}" deactivated.`
-          : `"${variables.kpass.name}" reactivated.`
-      );
+    onSuccess: (_data, kpass) => {
+      success(`"${kpass.name}" deleted.`);
       setTarget(null);
       queryClient.invalidateQueries({ queryKey: ["kpasses"] });
     },
@@ -94,14 +84,13 @@ export function KPassListPage() {
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[54rem] text-sm">
+          <table className="w-full min-w-[48rem] text-sm">
             <thead>
               <tr className="border-b bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 <th className="px-3 py-2">Name</th>
                 <th className="px-3 py-2">Total duration</th>
                 <th className="px-3 py-2">Steps</th>
                 <th className="px-3 py-2">Pathway</th>
-                <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2 text-right">Actions</th>
               </tr>
             </thead>
@@ -123,45 +112,24 @@ export function KPassListPage() {
                       </span>
                     </td>
                     <td className="px-3 py-2">
-                      <Badge
-                        variant={kpass.isActive ? "default" : "secondary"}
-                      >
-                        {kpass.isActive ? "Active" : "Inactive"}
-                      </Badge>
-                    </td>
-                    <td className="px-3 py-2">
                       <div className="flex justify-end gap-1.5">
-                        {kpass.isActive ? (
-                          <Button
-                            variant="outline"
-                            size="icon-sm"
-                            aria-label={`Edit ${kpass.name}`}
-                            asChild
-                          >
-                            <Link to={`/admin/kpasses/${id}`}>
-                              <Pencil />
-                            </Link>
-                          </Button>
-                        ) : null}
-                        {kpass.isActive ? (
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={() =>
-                              setTarget({ kpass, mode: "deactivate" })
-                            }
-                          >
-                            <PowerOff /> Deactivate
-                          </Button>
-                        ) : (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setTarget({ kpass, mode: "reactivate" })}
-                          >
-                            <RotateCcw /> Reactivate
-                          </Button>
-                        )}
+                        <Button
+                          variant="outline"
+                          size="icon-sm"
+                          aria-label={`Edit ${kpass.name}`}
+                          asChild
+                        >
+                          <Link to={`/admin/kpasses/${id}`}>
+                            <Pencil />
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => setTarget(kpass)}
+                        >
+                          <Trash2 /> Delete
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -174,23 +142,13 @@ export function KPassListPage() {
 
       <ConfirmDialog
         open={Boolean(target)}
-        title={
-          target?.mode === "deactivate"
-            ? "Deactivate KPass?"
-            : "Reactivate KPass?"
-        }
-        description={
-          target?.mode === "deactivate"
-            ? `"${target?.kpass?.name}" will be hidden from scheduling. Existing schedules are not affected.`
-            : `"${target?.kpass?.name}" will become available for scheduling again.`
-        }
-        confirmLabel={
-          target?.mode === "deactivate" ? "Deactivate" : "Reactivate"
-        }
-        destructive={target?.mode === "deactivate"}
-        pending={toggle.isPending}
+        title="Delete KPass?"
+        description={`"${target?.name}" will be deleted permanently. Existing schedules keep their saved steps and are not affected.`}
+        confirmLabel="Delete"
+        destructive
+        pending={remove.isPending}
         onCancel={() => setTarget(null)}
-        onConfirm={() => toggle.mutate(target)}
+        onConfirm={() => remove.mutate(target)}
       />
     </div>
   );

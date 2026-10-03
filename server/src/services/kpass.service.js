@@ -12,16 +12,14 @@ function kpassNotFound() {
   );
 }
 
-export async function listKPasses({ includeInactive = false } = {}) {
-  const filter = includeInactive ? {} : { isActive: true };
-
-  return KPass.find(filter).sort({ createdAt: 1 });
+export async function listKPasses() {
+  return KPass.find().sort({ createdAt: 1 });
 }
 
 export async function getKPassById({ id }) {
   if (!mongoose.isValidObjectId(id)) throw kpassNotFound();
 
-  const kpass = await KPass.findOne({ _id: id, isActive: true });
+  const kpass = await KPass.findById(id);
 
   if (!kpass) throw kpassNotFound();
 
@@ -50,7 +48,6 @@ export async function updateKPass({ id, patch, actorUserId }) {
 
   if (patch.name !== undefined) kpass.name = patch.name;
   if (patch.steps !== undefined) kpass.steps = patch.steps;
-  if (patch.isActive !== undefined) kpass.isActive = patch.isActive;
 
   await kpass.save();
 
@@ -61,7 +58,6 @@ export async function updateKPass({ id, patch, actorUserId }) {
     entityId: kpass._id,
     metadata: {
       name: kpass.name,
-      isActive: kpass.isActive,
       fields: Object.keys(patch).filter((key) => patch[key] !== undefined),
     },
   });
@@ -69,24 +65,22 @@ export async function updateKPass({ id, patch, actorUserId }) {
   return kpass;
 }
 
-export async function deactivateKPass({ id, actorUserId }) {
+export async function deleteKPass({ id, actorUserId }) {
   if (!mongoose.isValidObjectId(id)) throw kpassNotFound();
 
   const kpass = await KPass.findById(id);
   if (!kpass) throw kpassNotFound();
 
-  if (kpass.isActive) {
-    kpass.isActive = false;
-    await kpass.save();
+  const { name, _id } = kpass;
+  await kpass.deleteOne();
 
-    await recordAudit({
-      actorUserId,
-      action: AUDIT_ACTIONS.ADMIN_UPDATED_KPASS,
-      entityType: "KPass",
-      entityId: kpass._id,
-      metadata: { name: kpass.name, isActive: false, fields: ["isActive"] },
-    });
-  }
+  await recordAudit({
+    actorUserId,
+    action: AUDIT_ACTIONS.ADMIN_DELETED_KPASS,
+    entityType: "KPass",
+    entityId: _id,
+    metadata: { name },
+  });
 
   return kpass;
 }

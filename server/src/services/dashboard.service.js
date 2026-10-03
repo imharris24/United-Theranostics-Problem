@@ -66,7 +66,7 @@ export async function getAdminDashboard() {
 
   const [activeKpasses, todaySchedules, upcomingAppointments, activeSchedules] =
     await Promise.all([
-      KPass.countDocuments({ isActive: true }),
+      KPass.countDocuments(),
       Schedule.countDocuments({ date: today, status: { $in: ACTIVE_STATUSES } }),
       Schedule.countDocuments({
         date: { $gt: today },

@@ -57,7 +57,6 @@ const patchBody = z
   .object({
     name: z.string().trim().min(1, "Name is required").max(200).optional(),
     steps: stepsType.optional(),
-    isActive: z.boolean().optional(),
   })
   .refine(
     (body) => Object.values(body).some((value) => value !== undefined),

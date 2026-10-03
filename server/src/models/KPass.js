@@ -62,10 +62,6 @@ const kpassSchema = new mongoose.Schema(
         message: "A KPass must contain at least one step",
       },
     },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

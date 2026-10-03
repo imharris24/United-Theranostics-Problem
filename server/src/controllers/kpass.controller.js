@@ -1,6 +1,6 @@
 import {
   createKPass,
-  deactivateKPass,
+  deleteKPass,
   getKPassById,
   listKPasses,
   updateKPass,
@@ -9,8 +9,7 @@ import { sendData } from "../utils/response.js";
 
 export async function listKPassesHandler(req, res, next) {
   try {
-    const includeInactive = req.user.role === "admin";
-    const kpasses = await listKPasses({ includeInactive });
+    const kpasses = await listKPasses();
 
     sendData(res, { kpasses });
   } catch (err) {
@@ -60,7 +59,7 @@ export async function updateKPassHandler(req, res, next) {
 
 export async function deleteKPassHandler(req, res, next) {
   try {
-    await deactivateKPass({ id: req.params.id, actorUserId: req.user.id });
+    await deleteKPass({ id: req.params.id, actorUserId: req.user.id });
 
     sendData(res, { deleted: true });
   } catch (err) {

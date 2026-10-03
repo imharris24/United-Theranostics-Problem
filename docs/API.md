@@ -116,10 +116,10 @@ KPass step: `{ "type": "SERVICE" | "GAP", "resourceType": "DOCTOR" | "NMT" | "SC
 
 ### `GET /kpasses` — authenticated
 
-List. Admins also see inactive KPasses. Response `200`:
+List. Response `200`:
 
 ```json
-{ "success": true, "data": { "kpasses": [ { "id": "…", "name": "Example Theranostics Pathway", "steps": [ { "type": "SERVICE", "resourceType": "DOCTOR", "durationMinutes": 45, "requiresPatient": true } ], "isActive": true } ] } }
+{ "success": true, "data": { "kpasses": [ { "id": "…", "name": "Example Theranostics Pathway", "steps": [ { "type": "SERVICE", "resourceType": "DOCTOR", "durationMinutes": 45, "requiresPatient": true } ] } ] } }
 ```
 
 ### `GET /kpasses/:id` — authenticated
@@ -136,13 +136,13 @@ Errors: `400 KPASS_INVALID` / `400 INVALID_DURATION`, `403 AUTH_FORBIDDEN`. Audi
 
 ### `PATCH /kpasses/:id` — admin
 
-Body: any of `{ "name", "steps", "isActive" }` (at least one). Existing confirmed schedules keep their stored snapshot — edits never mutate booked schedules.
+Body: any of `{ "name", "steps" }` (at least one). Existing confirmed schedules keep their stored snapshot — edits never mutate booked schedules.
 
 Response `200`: `{ "success": true, "data": { "kpass": { … } } }`. Audited as `ADMIN_UPDATED_KPASS`.
 
 ### `DELETE /kpasses/:id` — admin
 
-Deactivates (soft delete). Response `200`: `{ "success": true, "data": { "deleted": true } }`.
+Deletes the KPass permanently. Existing schedules keep their stored snapshot. Response `200`: `{ "success": true, "data": { "deleted": true } }`. Audited as `ADMIN_DELETED_KPASS`.
 
 ---
 

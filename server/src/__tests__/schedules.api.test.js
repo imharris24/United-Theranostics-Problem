@@ -90,7 +90,6 @@ describe("Scheduling API", () => {
 
     kpass = await KPass.findOne({
       name: "Example Theranostics Pathway",
-      isActive: true,
     }).lean();
 
     if (!kpass) {

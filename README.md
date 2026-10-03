@@ -108,11 +108,11 @@ Full reference with request/response shapes: [`docs/API.md`](docs/API.md).
 | GET    | `/api/availability`         | Authenticated     | Own availability view for a date         |
 | GET    | `/api/availability/:userId` | Owner or admin    | Any user's availability view             |
 | PUT    | `/api/availability`         | Owner or admin    | Save slots for a date                    |
-| GET    | `/api/kpasses`              | Authenticated     | List KPasses (admin sees inactive too)   |
+| GET    | `/api/kpasses`              | Authenticated     | List KPasses                             |
 | GET    | `/api/kpasses/:id`          | Authenticated     | One KPass                                |
 | POST   | `/api/kpasses`              | Admin             | Create a KPass                           |
-| PATCH  | `/api/kpasses/:id`          | Admin             | Update name/steps/isActive                |
-| DELETE | `/api/kpasses/:id`          | Admin             | Deactivate a KPass                       |
+| PATCH  | `/api/kpasses/:id`          | Admin             | Update name/steps                        |
+| DELETE | `/api/kpasses/:id`          | Admin             | Delete a KPass                           |
 | POST   | `/api/schedules/search`     | Patient, admin    | Find valid start slots for date + KPass  |
 | POST   | `/api/schedules`            | Patient, admin    | Book a slot (server re-validates)        |
 | GET    | `/api/schedules`            | Authenticated     | List schedules (role-scoped, date/status) |
