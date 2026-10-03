@@ -23,28 +23,29 @@ const EXAMPLE_STEPS = [
 const EXAMPLE_DAY = { start: "09:00", end: "13:00" };
 
 const EXAMPLE_AVAILABILITY = [
-  { time: "09:00", values: [0, 1, 0, 0] },
-  { time: "09:15", values: [0, 1, 0, 0] },
-  { time: "09:30", values: [0, 1, 0, 0] },
-  { time: "09:45", values: [1, 0, 1, 0] },
-  { time: "10:00", values: [1, 0, 1, 0] },
-  { time: "10:15", values: [1, 1, 1, 1] },
-  { time: "10:30", values: [1, 1, 1, 1] },
-  { time: "10:45", values: [1, 1, 1, 1] },
-  { time: "11:00", values: [1, 1, 1, 1] },
-  { time: "11:15", values: [1, 0, 0, 0] },
-  { time: "11:30", values: [1, 0, 0, 0] },
-  { time: "11:45", values: [1, 0, 0, 0] },
-  { time: "12:00", values: [1, 0, 0, 0] },
-  { time: "12:15", values: [0, 1, 1, 0] },
-  { time: "12:30", values: [0, 1, 1, 0] },
-  { time: "12:45", values: [1, 1, 1, 0] },
+  { time: "09:00", values: [0, 1, 0, 0, 0] },
+  { time: "09:15", values: [0, 1, 0, 0, 0] },
+  { time: "09:30", values: [0, 1, 0, 0, 0] },
+  { time: "09:45", values: [1, 0, 1, 0, 0] },
+  { time: "10:00", values: [1, 0, 1, 0, 0] },
+  { time: "10:15", values: [1, 1, 1, 1, 0] },
+  { time: "10:30", values: [1, 1, 1, 1, 0] },
+  { time: "10:45", values: [1, 1, 1, 1, 0] },
+  { time: "11:00", values: [1, 1, 1, 1, 0] },
+  { time: "11:15", values: [1, 0, 0, 0, 0] },
+  { time: "11:30", values: [1, 0, 0, 0, 0] },
+  { time: "11:45", values: [1, 0, 0, 0, 0] },
+  { time: "12:00", values: [1, 0, 0, 0, 0] },
+  { time: "12:15", values: [0, 1, 1, 0, 0] },
+  { time: "12:30", values: [0, 1, 1, 0, 0] },
+  { time: "12:45", values: [1, 1, 1, 0, 0] },
 ];
 
-const AVAILABILITY_COLUMNS = ["Doctor", "NMT", "Scan", "Patient"];
+const AVAILABILITY_COLUMNS = ["Doctor", "NMT", "Scan", "Patient", "Gap"];
 
 const RESOURCE_COLUMN = { DOCTOR: 0, NMT: 1, SCAN: 2 };
 const PATIENT_COLUMN = 3;
+const GAP_COLUMN = 4;
 
 function binaryCell(value, isSolution) {
   const ring = isSolution ? " ring-2 ring-inset ring-emerald-600" : "";
@@ -125,7 +126,7 @@ export function OverviewPage() {
     },
   });
 
-  const kpass = (kpassesQuery.data ?? []).find((entry) => entry.isActive);
+  const kpass = (kpassesQuery.data ?? [])[0];
   const steps = kpass?.steps?.length ? kpass.steps : EXAMPLE_STEPS;
   const total = totalMinutes(steps);
 
@@ -142,13 +143,16 @@ export function OverviewPage() {
   if (solution) {
     for (const [index, segment] of solutionSegments.entries()) {
       const step = steps[index];
-      if (step.type === "GAP") continue;
       let cursor = toMinutes(segment.startTime);
       const end = toMinutes(segment.endTime);
       while (cursor < end) {
         const time = toTime(cursor);
-        solutionCells.add(`${time}:${RESOURCE_COLUMN[step.resourceType]}`);
-        solutionCells.add(`${time}:${PATIENT_COLUMN}`);
+        if (step.type === "GAP") {
+          solutionCells.add(`${time}:${GAP_COLUMN}`);
+        } else {
+          solutionCells.add(`${time}:${RESOURCE_COLUMN[step.resourceType]}`);
+          solutionCells.add(`${time}:${PATIENT_COLUMN}`);
+        }
         cursor += SLOT_MINUTES;
       }
     }
@@ -190,8 +194,9 @@ export function OverviewPage() {
               the whole pathway finishes by 13:00 and every cell it needs shows{" "}
               <span className="font-mono font-semibold">0</span> — service
               steps need their resource <em>and</em> the patient, while gaps
-              need nobody (a 1 in the patient column during a gap is fine). The
-              worked solution is at the bottom.
+              need nobody (the Gap column is always 0, and a 1 in the patient
+              column during a gap is fine). The worked solution is at the
+              bottom.
             </p>
           </div>
         </div>
@@ -305,9 +310,10 @@ export function OverviewPage() {
             </table>
             <p className="mt-3 text-xs leading-5 text-muted-foreground">
               The whole example day, 09:00–13:00, in 15-minute slots. Ringed
-              cells are exactly the ones the solution below checks — other
-              green 0s are available at times it doesn't need, and gap rows
-              stay untouched because gaps need nobody.
+              cells are exactly the ones the solution below occupies — service
+              steps check their resource and the patient, and the Gap column
+              marks its rests, where nobody is required. Other green 0s are
+              available at times it doesn't need.
             </p>
           </div>
         </div>
