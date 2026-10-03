@@ -256,15 +256,15 @@ Checklist legend: `[ ]` not started, `[x]` done.
 
 ## Phase 17 — Hardening, Timezone, and Final Validation
 
-- [ ] 17.1 Enforce the business timezone: format and parse all dates/times using `BUSINESS_TIMEZONE`, never the browser's local timezone, and confirm a date like `2026-10-05` means the same day everywhere (§32).
-- [ ] 17.2 Verify server-side validation on every endpoint: request bodies, ObjectIds, dates (`YYYY-MM-DD`), times (on the 15-minute grid), roles, KPass steps, durations, and availability values (§37).
-- [ ] 17.3 Confirm no route trusts the client for authorization — try calling each protected endpoint directly with a wrong-role token and with no token.
-- [ ] 17.4 Confirm no secrets are committed: check `.gitignore` covers `server/.env`, `node_modules`, `client/dist`, and that `server/.env.example` contains placeholders only.
-- [ ] 17.5 Confirm password hashing (bcrypt), rate-limited auth, helmet headers, CORS restricted to `CLIENT_ORIGIN`, and sanitized MongoDB queries are all active.
-- [ ] 17.6 Run the full test suite (`npm test`) including the scheduling engine unit tests and the API integration tests; all must pass.
-- [ ] 17.7 Perform a complete end-to-end walkthrough of §46: seed data → admin verifies the KPass → doctor/NMT/scan set availability → patient sets availability → patient searches → books → schedule appears for admin and each resource user.
-- [ ] 17.8 Manually verify every business rule in §34 (rules 1–19) one by one against the running app and tick them off.
-- [ ] 17.9 Verify the Definition of Done (§52) item by item — the project is complete only when every line there holds true.
+- [x] 17.1 Enforce the business timezone: format and parse all dates/times using `BUSINESS_TIMEZONE`, never the browser's local timezone, and confirm a date like `2026-10-05` means the same day everywhere (§32).
+- [x] 17.2 Verify server-side validation on every endpoint: request bodies, ObjectIds, dates (`YYYY-MM-DD`), times (on the 15-minute grid), roles, KPass steps, durations, and availability values (§37).
+- [x] 17.3 Confirm no route trusts the client for authorization — try calling each protected endpoint directly with a wrong-role token and with no token.
+- [x] 17.4 Confirm no secrets are committed: check `.gitignore` covers `server/.env`, `node_modules`, `client/dist`, and that `server/.env.example` contains placeholders only.
+- [x] 17.5 Confirm password hashing (bcrypt), rate-limited auth, helmet headers, CORS restricted to `CLIENT_ORIGIN`, and sanitized MongoDB queries are all active.
+- [x] 17.6 Run the full test suite (`npm test`) including the scheduling engine unit tests and the API integration tests; all must pass.
+- [x] 17.7 Perform a complete end-to-end walkthrough of §46: seed data → admin verifies the KPass → doctor/NMT/scan set availability → patient sets availability → patient searches → books → schedule appears for admin and each resource user.
+- [x] 17.8 Manually verify every business rule in §34 (rules 1–19) one by one against the running app and tick them off.
+- [x] 17.9 Verify the Definition of Done (§52) item by item — the project is complete only when every line there holds true.
 
 ---
 
