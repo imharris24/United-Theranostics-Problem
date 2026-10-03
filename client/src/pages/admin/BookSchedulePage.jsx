@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { AlertTriangle, LayoutGrid, Loader2, Play, Search } from "lucide-react";
 import { api, errorMessage } from "@/api/client";
@@ -93,6 +93,7 @@ export function BookSchedulePage() {
   const [patientId, setPatientId] = useState("");
   const [runKey, setRunKey] = useState(null);
   const [formError, setFormError] = useState(null);
+  const [selectedSlot, setSelectedSlot] = useState(null);
 
   const today = businessToday(settingsQuery.data?.timezone);
   const effectiveDate = date ?? today;
@@ -159,11 +160,36 @@ export function BookSchedulePage() {
         })
       : null;
 
+  const flowSteps = selectedKpass?.steps ?? [];
+  const flowTotal = totalMinutes(flowSteps);
+  const selectedSlotStart =
+    runInput && result && selectedSlot
+      ? (result.slots.find(
+          (slot) => slot.startTime === selectedSlot
+        )?.startTime ?? null)
+      : null;
+  const firstPossibleStart =
+    runInput && result?.slots?.length ? result.slots[0].startTime : null;
+  const flowStart =
+    selectedSlotStart ??
+    firstPossibleStart ??
+    settingsQuery.data?.defaultWindow?.start ??
+    "09:00";
+  const flowSourceLabel = selectedSlotStart
+    ? "selected slot"
+    : firstPossibleStart
+      ? "first possible slot"
+      : "working window start";
+  const flowSegments =
+    flowSteps.length > 0 && toMinutes(flowStart) + flowTotal <= 1439
+      ? explainSteps(flowSteps, flowStart)
+      : null;
+
   return (
     <div>
       <PageHeader
         title="Book Schedule"
-        description="Run a search without booking anything and inspect every accepted and rejected candidate with its reason."
+        description="Run a search without booking anything and inspect every possible slot and rejection with its reason."
       />
 
       <div className="rounded-xl border bg-card p-4">
@@ -263,6 +289,53 @@ export function BookSchedulePage() {
         ) : null}
       </div>
 
+      {flowSteps.length > 0 ? (
+        <div className="mt-4 rounded-xl border bg-card p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold">KPass flow</h2>
+            <p className="text-xs text-muted-foreground">
+              {selectedKpass.name} · {formatMinutes(flowTotal)} · starts at{" "}
+              {flowStart} ({flowSourceLabel})
+            </p>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs font-mono">
+            {flowSteps.map((step, index) => (
+              <Fragment key={index}>
+                {index > 0 ? (
+                  <span className="text-muted-foreground">→</span>
+                ) : null}
+                <span className="rounded-md border bg-muted/40 px-2 py-1 font-medium">
+                  {stepLabel(step)} ({step.durationMinutes}m)
+                </span>
+              </Fragment>
+            ))}
+          </div>
+          {flowSegments ? (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs font-mono">
+              {flowSegments.map((segment, index) => (
+                <Fragment key={segment.startTime}>
+                  {index > 0 ? (
+                    <span className="text-muted-foreground">→</span>
+                  ) : null}
+                  <span className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 font-medium text-emerald-700">
+                    {segment.startTime}–{segment.endTime} {segment.label}
+                  </span>
+                </Fragment>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-2 text-xs text-muted-foreground">
+              This KPass is longer than one day, so a time flow cannot be
+              shown.
+            </p>
+          )}
+          <p className="mt-3 text-xs text-muted-foreground">
+            The order never changes. Click a possible slot to move the time
+            flow to that start.
+          </p>
+        </div>
+      ) : null}
+
       {diagnostics.isPending ? (
         <div className="mt-4 space-y-3">
           <Skeleton className="h-9 w-full" />
@@ -291,7 +364,7 @@ export function BookSchedulePage() {
             </div>
             <div className="rounded-xl border bg-card p-4">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Accepted candidates
+                Possible Slots
               </p>
               <p className="mt-1 text-sm font-medium">
                 {result.slots.length}
@@ -299,7 +372,7 @@ export function BookSchedulePage() {
             </div>
             <div className="rounded-xl border bg-card p-4">
               <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                Rejected candidates
+                Rejected Slots
               </p>
               <p className="mt-1 text-sm font-medium">
                 {result.rejected.length}
@@ -310,7 +383,7 @@ export function BookSchedulePage() {
           <div className="mt-4 rounded-xl border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="flex items-center gap-1.5 text-sm font-semibold">
-                <Search className="size-4" /> Accepted slots
+                <Search className="size-4" /> Possible Slots
               </h2>
               <p className="text-xs text-muted-foreground">
                 {result.kpass.name}
@@ -323,18 +396,32 @@ export function BookSchedulePage() {
             </div>
             {result.slots.length === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">
-                No candidate start times passed validation for this input.
+                No possible slots passed validation for this input.
               </p>
             ) : (
               <div className="mt-3 flex flex-wrap gap-2">
-                {result.slots.map((slot) => (
-                  <span
-                    key={slot.startTime}
-                    className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-mono text-xs font-medium text-emerald-700"
-                  >
-                    {slot.startTime} → {slot.endTime}
-                  </span>
-                ))}
+                {result.slots.map((slot) => {
+                  const isSelected = selectedSlot === slot.startTime;
+                  return (
+                    <button
+                      key={slot.startTime}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() =>
+                        setSelectedSlot((prev) =>
+                          prev === slot.startTime ? null : slot.startTime
+                        )
+                      }
+                      className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-medium transition-colors ${
+                        isSelected
+                          ? "border-emerald-600 bg-emerald-100 text-emerald-800 ring-2 ring-emerald-500/40"
+                          : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-400 hover:bg-emerald-100"
+                      }`}
+                    >
+                      {slot.startTime} → {slot.endTime}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
@@ -347,17 +434,17 @@ export function BookSchedulePage() {
               <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                 <span className="flex items-center gap-1.5">
                   <span className="size-3 rounded-sm bg-emerald-200" />
-                  Placed by accepted candidates
+                  Placed by possible slots
                 </span>
                 <span className="flex items-center gap-1.5">
                   <span className="size-3 rounded-sm bg-amber-200" />
-                  Placed by rejected candidates
+                  Placed by rejected slots
                 </span>
               </div>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               Time slots down the left, KPass steps across the top — every
-              cell a candidate can occupy is highlighted.
+              cell a possible slot can occupy is highlighted.
             </p>
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[44rem] text-xs">
@@ -401,12 +488,12 @@ export function BookSchedulePage() {
 
           <div className="mt-4 overflow-x-auto rounded-xl border bg-card">
             <div className="border-b bg-muted/40 px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              Rejected candidates with reasons
+              Rejected slots with reasons
             </div>
             {result.rejected.length === 0 ? (
               <div className="px-4 py-6">
                 <EmptyState
-                  title="No rejected candidates"
+                  title="No rejected slots"
                   description="Every generated start time either passed or fell outside the search window."
                 />
               </div>
@@ -414,7 +501,7 @@ export function BookSchedulePage() {
               <table className="w-full min-w-[36rem] text-sm">
                 <thead>
                   <tr className="border-b text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    <th className="px-4 py-2">Candidate</th>
+                    <th className="px-4 py-2">Slot</th>
                     <th className="px-4 py-2">Duration</th>
                     <th className="px-4 py-2">Reason</th>
                   </tr>
@@ -455,7 +542,7 @@ export function BookSchedulePage() {
         <div className="mt-4">
           <EmptyState
             title="No search run yet"
-            description="Pick a date and KPass, then run the search to see accepted slots and rejected candidates with reasons."
+            description="Pick a date and KPass, then run the search to see possible slots and rejected slots with reasons."
           />
         </div>
       ) : null}
