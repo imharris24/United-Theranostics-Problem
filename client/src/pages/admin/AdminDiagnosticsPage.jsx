@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Loader2, Play, Search } from "lucide-react";
+import { AlertTriangle, LayoutGrid, Loader2, Play, Search } from "lucide-react";
 import { api, errorMessage } from "@/api/client";
 import { useToast } from "@/components/useToast";
 import { Button } from "@/components/ui/button";
@@ -15,7 +15,14 @@ import {
 import { useAdminUsers } from "@/hooks/useAdminUsers";
 import { useSettings } from "@/hooks/useSettings";
 import { businessToday, formatDateLabel } from "@/lib/dates";
-import { formatMinutes, kpassId, totalMinutes } from "@/lib/kpass";
+import {
+  explainSteps,
+  formatMinutes,
+  kpassId,
+  stepLabel,
+  totalMinutes,
+} from "@/lib/kpass";
+import { generateSlots, SLOT_MINUTES, toMinutes, toTime } from "@/lib/time";
 
 const REASON_LABELS = {
   OUTSIDE_WORKING_HOURS: "Outside working hours",
@@ -40,6 +47,40 @@ function formatReason(reason) {
   if (resource) parts.push(resource);
   if (reason.time) parts.push(reason.time);
   return parts.join(" · ");
+}
+
+function buildCoverage({ steps, times, accepted, rejected }) {
+  const coverage = new Map(
+    times.map((time) => [time, new Array(steps.length).fill(null)])
+  );
+
+  const paint = (candidate, state) => {
+    for (const [index, segment] of explainSteps(
+      steps,
+      candidate.startTime
+    ).entries()) {
+      let cursor = toMinutes(segment.startTime);
+      const end = toMinutes(segment.endTime);
+      while (cursor < end) {
+        const row = coverage.get(toTime(cursor));
+        if (row && (state === "accepted" || row[index] === null)) {
+          row[index] = state;
+        }
+        cursor += SLOT_MINUTES;
+      }
+    }
+  };
+
+  for (const candidate of rejected) paint(candidate, "rejected");
+  for (const candidate of accepted) paint(candidate, "accepted");
+
+  return coverage;
+}
+
+function coverageCellClass(state) {
+  if (state === "accepted") return "bg-emerald-100 text-emerald-700";
+  if (state === "rejected") return "bg-amber-100 text-amber-700";
+  return "text-muted-foreground/40";
 }
 
 export function AdminDiagnosticsPage() {
@@ -102,6 +143,21 @@ export function AdminDiagnosticsPage() {
   const selectedKpass = (kpassesQuery.data ?? []).find(
     (kpass) => kpassId(kpass) === kpassIdSelection
   );
+
+  const gridSteps = selectedKpass?.steps ?? [];
+  const gridTimes =
+    result?.window && gridSteps.length > 0
+      ? generateSlots(result.window.start, result.window.end)
+      : [];
+  const coverage =
+    result && gridTimes.length > 0
+      ? buildCoverage({
+          steps: gridSteps,
+          times: gridTimes,
+          accepted: result.slots,
+          rejected: result.rejected,
+        })
+      : null;
 
   return (
     <div>
@@ -281,6 +337,66 @@ export function AdminDiagnosticsPage() {
                 ))}
               </div>
             )}
+          </div>
+
+          <div className="mt-4 rounded-xl border bg-card p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+                <LayoutGrid className="size-4" /> Coverage grid
+              </h2>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <span className="size-3 rounded-sm bg-emerald-200" />
+                  Placed by accepted candidates
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-3 rounded-sm bg-amber-200" />
+                  Placed by rejected candidates
+                </span>
+              </div>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Time slots down the left, KPass steps across the top — every
+              cell a candidate can occupy is highlighted.
+            </p>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full min-w-[44rem] text-xs">
+                <thead>
+                  <tr className="border-b bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    <th className="px-2 py-2">Time</th>
+                    {gridSteps.map((step, index) => (
+                      <th key={index} className="px-2 py-2">
+                        {index + 1}. {stepLabel(step)} (
+                        {step.durationMinutes}m)
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {gridTimes.map((time) => (
+                    <tr key={time} className="border-b last:border-b-0">
+                      <td className="whitespace-nowrap px-2 py-1 font-mono text-muted-foreground">
+                        {time}
+                      </td>
+                      {(coverage?.get(time) ?? []).map((state, index) => (
+                        <td
+                          key={index}
+                          className={`px-2 py-1 text-center ${coverageCellClass(
+                            state
+                          )}`}
+                        >
+                          {state === "accepted"
+                            ? "✓"
+                            : state === "rejected"
+                              ? "✕"
+                              : ""}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div className="mt-4 overflow-x-auto rounded-xl border bg-card">

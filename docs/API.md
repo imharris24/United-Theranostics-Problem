@@ -55,7 +55,7 @@ Body:
 Response `200` (sets httpOnly `token` cookie):
 
 ```json
-{ "success": true, "data": { "user": { "id": "…", "name": "Ayesha Rahman", "email": "admin@unitedtheranostics.com", "role": "admin" } } }
+{ "success": true, "data": { "user": { "id": "…", "name": "Admin Account", "email": "admin@unitedtheranostics.com", "role": "admin" } } }
 ```
 
 Errors: `401 AUTH_INVALID_CREDENTIALS`, `400 VALIDATION_ERROR`, `429 RATE_LIMITED`.
@@ -173,7 +173,7 @@ The server re-validates everything (working hours, resource/patient availability
 Response `201`:
 
 ```json
-{ "success": true, "data": { "schedule": { "id": "…", "date": "2026-11-16", "startTime": "09:00", "endTime": "12:45", "status": "CONFIRMED", "patientId": "…", "kpassId": "…", "patient": { "id": "…", "name": "Fatima Noor" }, "kpass": { "id": "…", "name": "…" }, "steps": [ { "order": 1, "type": "SERVICE", "resourceType": "DOCTOR", "resourceUserId": "…", "startTime": "09:00", "endTime": "09:15" } ], "createdAt": "…", "updatedAt": "…" } } }
+{ "success": true, "data": { "schedule": { "id": "…", "date": "2026-11-16", "startTime": "09:00", "endTime": "12:45", "status": "CONFIRMED", "patientId": "…", "kpassId": "…", "patient": { "id": "…", "name": "Patient Account" }, "kpass": { "id": "…", "name": "…" }, "steps": [ { "order": 1, "type": "SERVICE", "resourceType": "DOCTOR", "resourceUserId": "…", "startTime": "09:00", "endTime": "09:15" } ], "createdAt": "…", "updatedAt": "…" } } }
 ```
 
 Errors: `409 SCHEDULE_CONFLICT` (slot taken/unavailable — the client should refresh the search), `400 VALIDATION_ERROR`. Audited as `SCHEDULE_CREATED`.

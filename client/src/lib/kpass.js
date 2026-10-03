@@ -30,6 +30,22 @@ export function formatMinutes(total) {
   return `${total} min / ${hoursLabel}${minutesLabel}`;
 }
 
+export function stepLabel(step) {
+  if (step?.type === "GAP") return "Gap";
+  return (
+    RESOURCE_TYPE_OPTIONS.find((r) => r.value === step?.resourceType)?.label ??
+    "Service"
+  );
+}
+
+export function stepFlow(steps) {
+  return (steps ?? [])
+    .map(
+      (step) => `${stepLabel(step)} (${Number(step?.durationMinutes ?? 0)}m)`
+    )
+    .join(" → ");
+}
+
 export function slotLabels(steps) {
   const labels = [];
   for (const step of steps ?? []) {
@@ -37,11 +53,7 @@ export function slotLabels(steps) {
       1,
       Math.ceil(Number(step?.durationMinutes ?? 0) / 15)
     );
-    const label =
-      step?.type === "GAP"
-        ? "Gap"
-        : RESOURCE_TYPE_OPTIONS.find((r) => r.value === step?.resourceType)
-            ?.label ?? "Service";
+    const label = stepLabel(step);
     for (let i = 0; i < slots; i += 1) labels.push(label);
   }
   return labels;
@@ -56,12 +68,11 @@ export function explainSteps(steps, startTime) {
   return (steps ?? []).map((step) => {
     const rangeStart = cursor;
     cursor = addMinutes(cursor, Number(step.durationMinutes ?? 0));
-    const label =
-      step.type === "GAP"
-        ? "Gap"
-        : RESOURCE_TYPE_OPTIONS.find((r) => r.value === step.resourceType)
-            ?.label ?? "Service";
-    return { label, startTime: rangeStart, endTime: cursor };
+    return {
+      label: stepLabel(step),
+      startTime: rangeStart,
+      endTime: cursor,
+    };
   });
 }
 

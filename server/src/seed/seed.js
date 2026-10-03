@@ -9,11 +9,11 @@ import { User } from "../models/User.js";
 const SEED_PASSWORD = "Theranostics123!";
 
 const ACCOUNTS = [
-  { name: "Ayesha Rahman", email: "admin@unitedtheranostics.com", role: "admin" },
-  { name: "Dr. Bilal Ahmed", email: "doctor@unitedtheranostics.com", role: "doctor" },
-  { name: "Hina Sarwar", email: "nmt@unitedtheranostics.com", role: "nmt" },
-  { name: "Fatima Noor", email: "patient@unitedtheranostics.com", role: "patient" },
-  { name: "Usman Tariq", email: "scan@unitedtheranostics.com", role: "scan" },
+  { name: "Admin Account", email: "admin@unitedtheranostics.com", role: "admin" },
+  { name: "Doctor Account", email: "doctor@unitedtheranostics.com", role: "doctor" },
+  { name: "NMT Account", email: "nmt@unitedtheranostics.com", role: "nmt" },
+  { name: "Patient Account", email: "patient@unitedtheranostics.com", role: "patient" },
+  { name: "Scan Account", email: "scan@unitedtheranostics.com", role: "scan" },
 ];
 
 const KPASS = {

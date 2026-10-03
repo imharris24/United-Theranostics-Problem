@@ -13,7 +13,12 @@ import {
   LoadingState,
   PageHeader,
 } from "@/components/states";
-import { formatMinutes, kpassId, totalMinutes } from "@/lib/kpass";
+import {
+  formatMinutes,
+  kpassId,
+  stepFlow,
+  totalMinutes,
+} from "@/lib/kpass";
 
 export function KPassListPage() {
   const queryClient = useQueryClient();
@@ -89,12 +94,13 @@ export function KPassListPage() {
         />
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[36rem] text-sm">
+          <table className="w-full min-w-[54rem] text-sm">
             <thead>
               <tr className="border-b bg-muted/40 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
                 <th className="px-3 py-2">Name</th>
                 <th className="px-3 py-2">Total duration</th>
                 <th className="px-3 py-2">Steps</th>
+                <th className="px-3 py-2">Pathway</th>
                 <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2 text-right">Actions</th>
               </tr>
@@ -122,6 +128,11 @@ export function KPassListPage() {
                     </td>
                     <td className="px-3 py-2 text-muted-foreground">
                       {kpass.steps?.length ?? 0}
+                    </td>
+                    <td className="px-3 py-2 text-xs text-muted-foreground">
+                      <span className="font-mono">
+                        {stepFlow(kpass.steps) || "—"}
+                      </span>
                     </td>
                     <td className="px-3 py-2">
                       <Badge
