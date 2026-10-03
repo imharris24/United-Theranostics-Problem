@@ -67,6 +67,22 @@ function binaryCell(value, isSolution) {
   );
 }
 
+// How the solution is found (a compact version of the real scheduler):
+// 1. evaluateDay walks every start time on the 15-minute grid inside the day
+//    window (09:00 -> 13:00). A start whose end (start + total KPass minutes)
+//    would pass the day end is rejected up front as a window failure
+//    (e.g. 09:30 + 225 min = 13:15 > 13:00, so "09:30 and later" fail).
+// 2. Each remaining start is expanded by explainSteps into contiguous step
+//    segments (segments tile back to back, gaps included) and findFirstFailure
+//    walks every segment slot by slot in 15-minute steps:
+//      - GAP segments need nobody, so they always pass (a 1 anywhere is fine);
+//      - SERVICE segments need their resource column AND the Patient column
+//        to show 0 in that time row — the first 1 found fails the start with
+//        a reason like "Doctor unavailable at 09:45".
+// 3. Starts with no failure collect into valid; valid[0] (the earliest one) is
+//    the solution shown at the bottom. The rings in the availability table
+//    mark exactly the cells that walk touches for that winning start:
+//    resource + Patient for every service slot, Gap column for every gap slot.
 function findFirstFailure(steps, start, rowByTime) {
   for (const [index, segment] of explainSteps(steps, start).entries()) {
     const step = steps[index];
