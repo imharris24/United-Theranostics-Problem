@@ -3,13 +3,10 @@ import request from "supertest";
 import mongoose from "mongoose";
 import app from "../index.js";
 import { env } from "../config/env.js";
-import { AUDIT_ACTIONS } from "../config/constants.js";
 import { fixDNSServers } from "../db.js";
-import { AuditLog } from "../models/AuditLog.js";
 import { Availability } from "../models/Availability.js";
 import { KPass } from "../models/KPass.js";
 import { Schedule } from "../models/Schedule.js";
-import { Settings } from "../models/Settings.js";
 import { User } from "../models/User.js";
 import { generateSlots } from "../utils/time.js";
 
@@ -28,7 +25,6 @@ const GHOST_ID = "0123456789abcdef01234567";
 let users;
 let cookies;
 let kpassId;
-let originalSettings;
 
 function loginAs(email, password) {
   return request(app).post("/api/auth/login").send({ email, password });
@@ -38,7 +34,7 @@ function cookieFrom(res) {
   return res.headers["set-cookie"][0].split(";")[0];
 }
 
-describe("Settings, admin dashboard, diagnostics and audit API", () => {
+describe("Settings, admin dashboard and diagnostics API", () => {
   beforeAll(async () => {
     fixDNSServers();
     await mongoose.connect(env.mongodbUri, { serverSelectionTimeoutMS: 5000 });
@@ -67,8 +63,6 @@ describe("Settings, admin dashboard, diagnostics and audit API", () => {
 
     kpassId = String(kpass._id);
 
-    originalSettings = await Settings.findOne({ key: "app" }).lean();
-
     await Schedule.deleteMany({ date: { $in: [DIAG_DATE, FAR_DATE] } });
 
     for (const key of ["doctor", "nmt", "scan"]) {
@@ -83,6 +77,16 @@ describe("Settings, admin dashboard, diagnostics and audit API", () => {
       });
     }
 
+    await Availability.deleteMany({ userId: users.patient._id, date: DIAG_DATE });
+    await Availability.create({
+      userId: users.patient._id,
+      date: DIAG_DATE,
+      slots: generateSlots("09:00", "17:00").map((time) => ({
+        time,
+        available: false,
+      })),
+    });
+
     cookies = {};
     for (const key of ["admin", "doctor", "patient"]) {
       cookies[key] = cookieFrom(await loginAs(users[key].email, SEED_PASSWORD));
@@ -93,38 +97,21 @@ describe("Settings, admin dashboard, diagnostics and audit API", () => {
     if (mongoose.connection.readyState === 1) {
       await Schedule.deleteMany({ date: { $in: [DIAG_DATE, FAR_DATE] } });
 
-      for (const key of ["doctor", "nmt", "scan"]) {
+      for (const key of ["doctor", "nmt", "scan", "patient"]) {
         await Availability.deleteMany({ userId: users[key]._id, date: DIAG_DATE });
-      }
-
-      await AuditLog.deleteMany({ action: AUDIT_ACTIONS.ADMIN_UPDATED_SETTINGS });
-
-      if (originalSettings) {
-        await Settings.updateOne(
-          { key: "app" },
-          {
-            $set: {
-              timezone: originalSettings.timezone,
-              workingHours: originalSettings.workingHours,
-            },
-          }
-        );
-      } else {
-        await Settings.deleteMany({ key: "app" });
       }
     }
     await mongoose.disconnect();
   });
 
-  it("rejects unauthenticated settings, dashboard, diagnostics and audit requests", async () => {
+  it("rejects unauthenticated settings, dashboard and diagnostics requests", async () => {
     const settings = await request(app).get("/api/settings");
     const dashboard = await request(app).get("/api/admin/dashboard");
     const diagnostics = await request(app)
       .post("/api/admin/diagnostics")
       .send({ kpassId, date: DIAG_DATE });
-    const audit = await request(app).get("/api/audit");
 
-    for (const res of [settings, dashboard, diagnostics, audit]) {
+    for (const res of [settings, dashboard, diagnostics]) {
       expect(res.status).toBe(401);
       expect(res.body.error.code).toBe("AUTH_UNAUTHORIZED");
     }
@@ -190,54 +177,13 @@ describe("Settings, admin dashboard, diagnostics and audit API", () => {
     }
   });
 
-  it("rejects settings writes from non-admin users", async () => {
+  it("has no settings write endpoint", async () => {
     const res = await request(app)
       .put("/api/settings")
-      .set("Cookie", cookies.doctor)
+      .set("Cookie", cookies.admin)
       .send({ timezone: "UTC" });
 
-    expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe("AUTH_FORBIDDEN");
-  });
-
-  it("rejects empty or malformed settings updates", async () => {
-    const empty = await request(app)
-      .put("/api/settings")
-      .set("Cookie", cookies.admin)
-      .send({});
-
-    expect(empty.status).toBe(400);
-    expect(empty.body.error.code).toBe("VALIDATION_ERROR");
-
-    const inverted = await request(app)
-      .put("/api/settings")
-      .set("Cookie", cookies.admin)
-      .send({
-        workingHours: {
-          monday: { start: "10:00", end: "09:00", closed: false },
-        },
-      });
-
-    expect(inverted.status).toBe(400);
-    expect(inverted.body.error.message).toContain("end must be after start");
-
-    const badTimezone = await request(app)
-      .put("/api/settings")
-      .set("Cookie", cookies.admin)
-      .send({ timezone: "Not/AZone" });
-
-    expect(badTimezone.status).toBe(400);
-    expect(badTimezone.body.error.message).toContain("valid IANA timezone");
-
-    const offGrid = await request(app)
-      .put("/api/settings")
-      .set("Cookie", cookies.admin)
-      .send({
-        defaultWindow: { start: "09:07", end: "17:00" },
-      });
-
-    expect(offGrid.status).toBe(400);
-    expect(offGrid.body.error.code).toBe("VALIDATION_ERROR");
+    expect(res.status).toBe(404);
   });
 
   it("aggregates admin dashboard counters", async () => {
@@ -361,128 +307,5 @@ describe("Settings, admin dashboard, diagnostics and audit API", () => {
           candidate.reason.resource === "PATIENT"
       )
     ).toBe(true);
-  });
-
-  it("lets an admin update working hours and timezone with an audit entry", async () => {
-    const res = await request(app)
-      .put("/api/settings")
-      .set("Cookie", cookies.admin)
-      .send({
-        timezone: "UTC",
-        workingHours: {
-          saturday: { start: "10:00", end: "14:00", closed: false },
-        },
-      });
-
-    expect(res.status).toBe(200);
-    expect(res.body.data.settings.timezone).toBe("UTC");
-    expect(res.body.data.settings.workingHours.saturday).toEqual({
-      start: "10:00",
-      end: "14:00",
-      closed: false,
-    });
-
-    const reread = await request(app)
-      .get("/api/settings")
-      .set("Cookie", cookies.admin);
-
-    expect(reread.status).toBe(200);
-    expect(reread.body.data.settings.timezone).toBe("UTC");
-    expect(reread.body.data.settings.workingHours.saturday).toEqual({
-      start: "10:00",
-      end: "14:00",
-      closed: false,
-    });
-
-    const audit = await AuditLog.findOne({
-      actorUserId: users.admin._id,
-      action: AUDIT_ACTIONS.ADMIN_UPDATED_SETTINGS,
-    }).lean();
-
-    expect(audit).toBeTruthy();
-    expect(audit.metadata.fields).toEqual(
-      expect.arrayContaining(["timezone", "workingHours.saturday"])
-    );
-  });
-
-  it("lists audit entries for admins only", async () => {
-    const forbidden = await request(app)
-      .get("/api/audit")
-      .set("Cookie", cookies.patient);
-
-    expect(forbidden.status).toBe(403);
-    expect(forbidden.body.error.code).toBe("AUTH_FORBIDDEN");
-
-    const res = await request(app)
-      .get("/api/audit")
-      .set("Cookie", cookies.admin);
-
-    expect(res.status).toBe(200);
-    expect(res.body.data.page).toBe(1);
-    expect(res.body.data.limit).toBe(20);
-    expect(res.body.data.total).toBeGreaterThanOrEqual(1);
-    expect(res.body.data.entries.length).toBeGreaterThanOrEqual(1);
-
-    const [first] = res.body.data.entries;
-    expect(first.id).toMatch(/^[0-9a-fA-F]{24}$/);
-    expect(typeof first.action).toBe("string");
-    expect(first.createdAt).toBeTruthy();
-
-    const filtered = await request(app)
-      .get(`/api/audit?action=${AUDIT_ACTIONS.ADMIN_UPDATED_SETTINGS}`)
-      .set("Cookie", cookies.admin);
-
-    expect(filtered.status).toBe(200);
-    expect(filtered.body.data.entries.length).toBeGreaterThanOrEqual(1);
-    expect(
-      filtered.body.data.entries.every(
-        (entry) => entry.action === AUDIT_ACTIONS.ADMIN_UPDATED_SETTINGS
-      )
-    ).toBe(true);
-    expect(
-      filtered.body.data.entries.every((entry) => entry.actor?.role === "admin")
-    ).toBe(true);
-  });
-
-  it("paginates audit entries and validates query parameters", async () => {
-    const paged = await request(app)
-      .get("/api/audit?page=1&limit=1")
-      .set("Cookie", cookies.admin);
-
-    expect(paged.status).toBe(200);
-    expect(paged.body.data.entries.length).toBeLessThanOrEqual(1);
-
-    if (paged.body.data.total >= 2) {
-      const next = await request(app)
-        .get("/api/audit?page=2&limit=1")
-        .set("Cookie", cookies.admin);
-
-      expect(next.status).toBe(200);
-
-      const firstId = paged.body.data.entries[0]?.id;
-      const secondId = next.body.data.entries[0]?.id;
-      if (firstId && secondId) {
-        expect(secondId).not.toBe(firstId);
-      }
-    }
-
-    const badPage = await request(app)
-      .get("/api/audit?page=0")
-      .set("Cookie", cookies.admin);
-
-    expect(badPage.status).toBe(400);
-    expect(badPage.body.error.code).toBe("VALIDATION_ERROR");
-
-    const badLimit = await request(app)
-      .get("/api/audit?limit=101")
-      .set("Cookie", cookies.admin);
-
-    expect(badLimit.status).toBe(400);
-
-    const badAction = await request(app)
-      .get("/api/audit?action=NOT_AN_ACTION")
-      .set("Cookie", cookies.admin);
-
-    expect(badAction.status).toBe(400);
   });
 });

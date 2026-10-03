@@ -54,7 +54,7 @@ npm run dev
 | `AUTH_RATE_LIMIT_MAX`      | `10`                          | Login attempts per 15 minutes per IP     |
 | `AUTH_GROUP_RATE_LIMIT_MAX`| `300`                         | Auth-route requests per 15 minutes       |
 
-Working hours per weekday and the timezone are also editable at runtime from **Admin → Settings** (stored in the database; the env values seed the defaults).
+Working hours per weekday and the timezone are static: the env values above are the source of truth and there is no runtime settings editor.
 
 ## Premade accounts
 
@@ -73,7 +73,7 @@ The seed also creates the **Example Theranostics Pathway** KPass (7 ordered step
 ## Structure
 
 - `client/` — React app (Vite)
-  - `src/pages/` — route screens: login, dashboards per role, KPass list/editor, availability, find-book-cancel flow, admin schedules/availability/diagnostics/audit/settings
+  - `src/pages/` — route screens: login, dashboards per role, KPass list/editor, availability, find-book-cancel flow, admin schedules/availability/diagnostics
   - `src/components/` — `AvailabilityGrid`, status badges, layout, confirm dialog, shared UI kit (`ui/`)
   - `src/lib/` — date, time, KPass, and role helpers (all date math in UTC / business timezone)
   - `src/hooks/` — React Query hooks (settings, schedules, admin users)
@@ -119,8 +119,6 @@ Full reference with request/response shapes: [`docs/API.md`](docs/API.md).
 | GET    | `/api/schedules/:id`        | Participant/admin | One schedule with step snapshot          |
 | PATCH  | `/api/schedules/:id/cancel` | Patient (owner), admin | Cancel a pending schedule                |
 | GET    | `/api/settings`             | Authenticated     | Timezone, working hours, default window  |
-| PUT    | `/api/settings`             | Admin             | Update settings                          |
 | GET    | `/api/admin/dashboard`      | Admin             | Dashboard counters                       |
 | GET    | `/api/admin/users`          | Admin             | Active users (picker for admin tools)    |
 | POST   | `/api/admin/diagnostics`    | Admin             | Search with rejected candidates + reasons |
-| GET    | `/api/audit`                | Admin             | Paginated audit log                      |

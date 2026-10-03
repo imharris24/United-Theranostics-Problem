@@ -43,7 +43,7 @@ export async function getAvailabilityView({ userId, date }) {
 
   const slots = generateSlots(window.start, window.end).map((time) => ({
     time,
-    available: stored.get(time) === true,
+    available: stored.get(time) ?? true,
   }));
 
   return { date, userId: String(userId), window, slots };

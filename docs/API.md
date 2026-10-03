@@ -80,7 +80,7 @@ Errors: `401 AUTH_INVALID_CREDENTIALS` (wrong current password), `400 VALIDATION
 
 ## Availability
 
-Slots are `{ "time": "HH:mm", "available": boolean }`. Missing slots default to unavailable (fail closed).
+Slots are `{ "time": "HH:mm", "available": boolean }`. Slots without a stored value default to available; explicitly stored values (including `available: false`) win.
 
 ### `GET /availability?date=YYYY-MM-DD` — authenticated (own view)
 
@@ -200,6 +200,8 @@ Errors: `409 CONFLICT` (already cancelled/completed), `404 SCHEDULE_NOT_FOUND`, 
 
 ## Settings
 
+Settings (business timezone, per-weekday working hours, default window) are static — they come from the environment and are read-only; there is no update endpoint.
+
 ### `GET /settings` — authenticated
 
 Response `200`:
@@ -207,12 +209,6 @@ Response `200`:
 ```json
 { "success": true, "data": { "settings": { "timezone": "Asia/Karachi", "workingHours": { "monday": { "start": "09:00", "end": "17:00", "closed": false } }, "defaultWindow": { "start": "09:00", "end": "17:00" } } } }
 ```
-
-### `PUT /settings` — admin
-
-Body (any subset, at least one): `{ "timezone": "IANA name", "workingHours": { "monday": { "start", "end", "closed" }, … }, "defaultWindow": { "start", "end" } }`
-
-Each day needs `start < end` on the 15-minute grid. Response `200`: `{ "success": true, "data": { "settings": { … } } }`. Audited as `ADMIN_UPDATED_SETTINGS`.
 
 ---
 
@@ -261,29 +257,3 @@ Response `200`:
 ```
 
 Reason types: `OUTSIDE_WORKING_HOURS`, `RESOURCE_UNAVAILABLE`, `DOUBLE_BOOKING` (§48 conflict explanation).
-
----
-
-## Audit
-
-### `GET /audit?page=1&limit=20&action=ACTION` — admin
-
-`page ≥ 1`, `limit 1–100`, `action` optional (one of the `AUDIT_ACTIONS`: `LOGIN_SUCCESS`, `LOGIN_FAILED`, `ADMIN_CREATED_KPASS`, `ADMIN_UPDATED_KPASS`, `ADMIN_UPDATED_SETTINGS`, `AVAILABILITY_UPDATED`, `SCHEDULE_CREATED`, `SCHEDULE_CANCELLED`).
-
-Response `200`:
-
-```json
-{
-  "success": true,
-  "data": {
-    "entries": [
-      { "id": "…", "actor": { "id": "…", "name": "…", "email": "…", "role": "admin" },
-        "action": "SCHEDULE_CREATED", "entityType": "Schedule", "entityId": "…",
-        "metadata": { "date": "2026-11-16" }, "createdAt": "2026-10-03T…" }
-    ],
-    "page": 1, "limit": 20, "total": 42
-  }
-}
-```
-
-`actor` is `null` for system events. Timestamps are rendered in the business timezone by the client.

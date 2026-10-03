@@ -8,9 +8,7 @@ import {
   Gauge,
   LogOut,
   Menu,
-  ScrollText,
   Search,
-  Settings,
   X,
 } from "lucide-react";
 import { useAuth } from "@/auth/useAuth";
@@ -27,8 +25,6 @@ const NAV_BY_ROLE = {
     { to: "/admin/schedules", label: "Schedules", icon: CalendarClock },
     { to: "/admin/availability", label: "Availability", icon: CalendarRange },
     { to: "/admin/diagnostics", label: "Diagnostics", icon: Search },
-    { to: "/admin/audit", label: "Audit Log", icon: ScrollText },
-    { to: "/admin/settings", label: "Settings", icon: Settings },
   ],
   doctor: [
     { to: "/doctor/dashboard", label: "Dashboard", icon: Gauge },

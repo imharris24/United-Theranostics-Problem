@@ -101,7 +101,7 @@ describe("Availability API", () => {
     expect(res.body.error.code).toBe("AUTH_UNAUTHORIZED");
   });
 
-  it("returns the working-hours grid with everything unavailable when nothing is stored", async () => {
+  it("returns the working-hours grid with everything available when nothing is stored", async () => {
     const res = await request(app)
       .get(`/api/availability?date=${date}`)
       .set("Cookie", selfCookie);
@@ -114,7 +114,7 @@ describe("Availability API", () => {
     const expectedTimes = generateSlots(dayWindow.start, dayWindow.end);
     expect(res.body.data.slots).toHaveLength(expectedTimes.length);
     expect(res.body.data.slots.map((slot) => slot.time)).toEqual(expectedTimes);
-    expect(res.body.data.slots.every((slot) => slot.available === false)).toBe(
+    expect(res.body.data.slots.every((slot) => slot.available === true)).toBe(
       true
     );
   });
@@ -179,7 +179,7 @@ describe("Availability API", () => {
       .send({
         date,
         userId: String(otherUser._id),
-        slots: [{ time: dayWindow.start, available: true }],
+        slots: [{ time: dayWindow.start, available: false }],
       });
 
     expect(put.status).toBe(200);
@@ -194,9 +194,9 @@ describe("Availability API", () => {
     expect(res.body.data.window).toEqual(dayWindow);
 
     const first = res.body.data.slots[0];
-    expect(first).toEqual({ time: dayWindow.start, available: true });
+    expect(first).toEqual({ time: dayWindow.start, available: false });
     expect(
-      res.body.data.slots.slice(1).every((slot) => slot.available === false)
+      res.body.data.slots.slice(1).every((slot) => slot.available === true)
     ).toBe(true);
   });
 

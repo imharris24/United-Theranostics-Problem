@@ -8,7 +8,7 @@ export function buildAvailabilityMap({ records = [], userIds = [], window } = {}
     const day = {};
     if (windowTimes) {
       for (const time of windowTimes) {
-        day[time] = { available: false };
+        day[time] = { available: true };
       }
     }
     map[String(userId)] = day;

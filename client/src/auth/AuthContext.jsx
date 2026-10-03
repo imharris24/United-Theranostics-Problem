@@ -1,24 +1,27 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/api/client";
 import { AuthContext } from "./context.js";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const sessionRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
+    const epoch = sessionRef.current;
+    const isCurrent = () => !cancelled && sessionRef.current === epoch;
 
     api
       .get("/auth/me")
       .then((res) => {
-        if (!cancelled) setUser(res.data.data.user);
+        if (isCurrent()) setUser(res.data.data.user);
       })
       .catch(() => {
-        if (!cancelled) setUser(null);
+        if (isCurrent()) setUser(null);
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (isCurrent()) setLoading(false);
       });
 
     return () => {
@@ -28,13 +31,17 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (email, password) => {
     const res = await api.post("/auth/login", { email, password });
+    sessionRef.current += 1;
     setUser(res.data.data.user);
+    setLoading(false);
     return res.data.data.user;
   }, []);
 
   const logout = useCallback(async () => {
+    sessionRef.current += 1;
     await api.post("/auth/logout").catch(() => undefined);
     setUser(null);
+    setLoading(false);
   }, []);
 
   const value = useMemo(

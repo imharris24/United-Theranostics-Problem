@@ -1,6 +1,4 @@
-import { AUDIT_ACTIONS } from "../config/constants.js";
 import { Settings } from "../models/Settings.js";
-import { recordAudit } from "./audit.service.js";
 
 export const WEEKDAYS = Object.freeze([
   "monday",
@@ -45,39 +43,3 @@ export function serializeSettings(settings) {
   };
 }
 
-export async function updateAppSettings({ patch, actorUserId }) {
-  const settings = (await Settings.findOne({ key: "app" })) ?? new Settings();
-
-  const fields = [];
-
-  if (patch.timezone !== undefined) {
-    settings.timezone = patch.timezone;
-    fields.push("timezone");
-  }
-
-  if (patch.defaultWindow !== undefined) {
-    settings.defaultWindow = patch.defaultWindow;
-    fields.push("defaultWindow");
-  }
-
-  if (patch.workingHours !== undefined) {
-    for (const day of WEEKDAYS) {
-      const value = patch.workingHours[day];
-      if (value === undefined) continue;
-      settings.workingHours[day] = value;
-      fields.push(`workingHours.${day}`);
-    }
-  }
-
-  await settings.save();
-
-  await recordAudit({
-    actorUserId,
-    action: AUDIT_ACTIONS.ADMIN_UPDATED_SETTINGS,
-    entityType: "Settings",
-    entityId: settings._id,
-    metadata: { fields },
-  });
-
-  return settings;
-}

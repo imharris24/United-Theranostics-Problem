@@ -130,7 +130,7 @@ describe("expandKPassIntoSlots", () => {
 });
 
 describe("buildAvailabilityMap", () => {
-  it("defaults every missing slot to unavailable so gaps fail closed", () => {
+  it("defaults every missing slot to available and honors explicit closures", () => {
     const records = [
       {
         userId: "u1",
@@ -149,8 +149,8 @@ describe("buildAvailabilityMap", () => {
 
     expect(map.u1["09:00"]).toEqual({ available: true });
     expect(map.u1["09:15"]).toEqual({ available: false });
-    expect(map.u1["09:30"]).toEqual({ available: false });
-    expect(map.u2["09:00"]).toEqual({ available: false });
+    expect(map.u1["09:30"]).toEqual({ available: true });
+    expect(map.u2["09:00"]).toEqual({ available: true });
     expect(map.u3).toBeUndefined();
   });
 });

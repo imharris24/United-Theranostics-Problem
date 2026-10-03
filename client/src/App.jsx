@@ -15,8 +15,6 @@ import { FindSchedulePage } from "@/pages/patient/FindSchedulePage";
 import { ScheduleDetailPage } from "@/pages/admin/ScheduleDetailPage";
 import { AdminAvailabilityPage } from "@/pages/admin/AdminAvailabilityPage";
 import { AdminDiagnosticsPage } from "@/pages/admin/AdminDiagnosticsPage";
-import { AdminAuditPage } from "@/pages/admin/AdminAuditPage";
-import { AdminSettingsPage } from "@/pages/admin/AdminSettingsPage";
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -60,8 +58,6 @@ function App() {
         <Route path="schedules" element={<SchedulesListPage />} />
         <Route path="schedules/:id" element={<ScheduleDetailPage />} />
         <Route path="diagnostics" element={<AdminDiagnosticsPage />} />
-        <Route path="audit" element={<AdminAuditPage />} />
-        <Route path="settings" element={<AdminSettingsPage />} />
       </Route>
 
       {["doctor", "nmt", "scan"].map((role) => (

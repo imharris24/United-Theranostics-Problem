@@ -19,7 +19,6 @@ import kpassRoutes from "./routes/kpass.routes.js";
 import scheduleRoutes from "./routes/schedule.routes.js";
 import settingsRoutes from "./routes/settings.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
-import auditRoutes from "./routes/audit.routes.js";
 import { sendData } from "./utils/response.js";
 
 function readVersion() {
@@ -67,7 +66,6 @@ app.use("/api/kpasses", kpassRoutes);
 app.use("/api/schedules", scheduleRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/admin", adminRoutes);
-app.use("/api/audit", auditRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

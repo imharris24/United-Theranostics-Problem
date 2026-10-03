@@ -358,7 +358,7 @@ describe("AuditLog model", () => {
     await expect(doc.validate()).rejects.toThrow(/not a valid enum/);
   });
 
-  it("indexes createdAt for the admin audit view", () => {
+  it("indexes createdAt for time-ordered audit lookups", () => {
     const keys = AuditLog.schema.indexes().map(([index]) => index);
 
     expect(keys).toContainEqual({ createdAt: -1 });

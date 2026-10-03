@@ -56,8 +56,6 @@ export function LoginPage() {
   const { user, loading, login } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
@@ -71,7 +69,11 @@ export function LoginPage() {
     event.preventDefault();
     if (submitting) return;
 
-    if (!email.trim() || !password) {
+    const form = event.currentTarget;
+    const email = form.elements.email.value.trim();
+    const password = form.elements.password.value;
+
+    if (!email || !password) {
       setError("Enter your email and password.");
       return;
     }
@@ -80,7 +82,7 @@ export function LoginPage() {
     setError(null);
 
     try {
-      const signedIn = await login(email.trim(), password);
+      const signedIn = await login(email, password);
       navigate(`/${signedIn.role}`, { replace: true });
     } catch (err) {
       setError(errorMessage(err));
@@ -119,11 +121,10 @@ export function LoginPage() {
                 </label>
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   autoComplete="email"
                   placeholder="you@unitedtheranostics.com"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
                   disabled={submitting}
                 />
               </div>
@@ -135,12 +136,11 @@ export function LoginPage() {
                 <div className="relative">
                   <Input
                     id="password"
+                    name="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Your password"
                     className="pr-9"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
                     disabled={submitting}
                   />
                   <button
