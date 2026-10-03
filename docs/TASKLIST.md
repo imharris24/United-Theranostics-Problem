@@ -9,7 +9,7 @@ Checklist legend: `[ ]` not started, `[x]` done.
 ## Phase 0 — Project Foundations
 
 - [x] 0.1 Read `docs/PROJECT_OVERVIEW.md` completely before writing any code, because it defines all business rules.
-- [ ] 0.2 Keep the current stack: React (Vite) in `client/`, Express (ESM) in `server/`, MongoDB via Mongoose, run together with `npm run dev`.
+- [x] 0.2 Keep the current stack: React (Vite) in `client/`, Express (ESM) in `server/`, MongoDB via Mongoose, run together with `npm run dev`.
 - [x] 0.3 Remove the placeholder `Item` demo once real models exist: delete `server/src/models/Item.js`, `server/src/routes/items.js`, the `/api/items` mount in `server/src/index.js`, and the demo UI in `client/src/App.jsx`.
 - [x] 0.4 Install the backend dependencies the app needs: `bcryptjs`, `jsonwebtoken`, `zod`, `cookie-parser`, `helmet`, `express-rate-limit`, `mongo-sanitize` (or an equivalent sanitizer compatible with the installed Express version).
 - [x] 0.5 Install the frontend dependencies the app needs: `react-router-dom`, `axios`, `@tanstack/react-query`, `react-hook-form`, `@hookform/resolvers`, `zod`.
