@@ -46,16 +46,21 @@ const AVAILABILITY_COLUMNS = ["Doctor", "NMT", "Scan", "Patient"];
 const RESOURCE_COLUMN = { DOCTOR: 0, NMT: 1, SCAN: 2 };
 const PATIENT_COLUMN = 3;
 
-function binaryCell(value) {
+function binaryCell(value, isSolution) {
+  const ring = isSolution ? " ring-2 ring-inset ring-emerald-600" : "";
   if (value === 0) {
     return (
-      <td className="bg-emerald-50 px-3 py-1.5 text-center font-mono font-semibold text-emerald-700">
+      <td
+        className={`bg-emerald-50 px-3 py-1.5 text-center font-mono font-semibold text-emerald-700${ring}`}
+      >
         0
       </td>
     );
   }
   return (
-    <td className="bg-rose-50 px-3 py-1.5 text-center font-mono font-semibold text-rose-700">
+    <td
+      className={`bg-rose-50 px-3 py-1.5 text-center font-mono font-semibold text-rose-700${ring}`}
+    >
       1
     </td>
   );
@@ -132,6 +137,22 @@ export function OverviewPage() {
   const solution = valid[0] ?? null;
   const solutionSegments = solution ? explainSteps(steps, solution) : [];
   const solutionEnd = solutionSegments.at(-1)?.endTime ?? null;
+
+  const solutionCells = new Set();
+  if (solution) {
+    for (const [index, segment] of solutionSegments.entries()) {
+      const step = steps[index];
+      if (step.type === "GAP") continue;
+      let cursor = toMinutes(segment.startTime);
+      const end = toMinutes(segment.endTime);
+      while (cursor < end) {
+        const time = toTime(cursor);
+        solutionCells.add(`${time}:${RESOURCE_COLUMN[step.resourceType]}`);
+        solutionCells.add(`${time}:${PATIENT_COLUMN}`);
+        cursor += SLOT_MINUTES;
+      }
+    }
+  }
 
   return (
     <div>
@@ -228,12 +249,16 @@ export function OverviewPage() {
             <h2 className="text-sm font-semibold">
               Availability for the example day (0 = available, 1 = unavailable)
             </h2>
-            <div className="flex items-center gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
               <span className="bg-emerald-50 px-1.5 py-0.5 font-mono font-semibold text-emerald-700">
                 0 available
               </span>
               <span className="bg-rose-50 px-1.5 py-0.5 font-mono font-semibold text-rose-700">
                 1 unavailable
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="size-3 rounded-sm bg-emerald-50 ring-2 ring-inset ring-emerald-600" />
+                Solution cells
               </span>
             </div>
           </div>
@@ -250,23 +275,38 @@ export function OverviewPage() {
                 </tr>
               </thead>
               <tbody>
-                {EXAMPLE_AVAILABILITY.map((row) => (
-                  <tr key={row.time} className="border-b last:border-b-0">
-                    <td className="px-3 py-1.5 font-mono text-xs text-muted-foreground">
-                      {row.time}
-                    </td>
-                    {row.values.map((value, index) => (
-                      <Fragment key={AVAILABILITY_COLUMNS[index]}>
-                        {binaryCell(value)}
-                      </Fragment>
-                    ))}
-                  </tr>
-                ))}
+                {EXAMPLE_AVAILABILITY.map((row) => {
+                  const rowSolution = row.values.some((_, index) =>
+                    solutionCells.has(`${row.time}:${index}`)
+                  );
+                  return (
+                    <tr key={row.time} className="border-b last:border-b-0">
+                      <td
+                        className={`px-3 py-1.5 font-mono text-xs ${
+                          rowSolution
+                            ? "font-semibold text-emerald-700"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        {row.time}
+                      </td>
+                      {row.values.map((value, index) => (
+                        <Fragment key={AVAILABILITY_COLUMNS[index]}>
+                          {binaryCell(
+                            value,
+                            solutionCells.has(`${row.time}:${index}`)
+                          )}
+                        </Fragment>
+                      ))}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             <p className="mt-3 text-xs leading-5 text-muted-foreground">
-              The whole example day, 09:00–13:00, in 15-minute slots — every
-              value the search needs is in this table.
+              The whole example day, 09:00–13:00, in 15-minute slots. Ringed
+              cells are exactly the ones the solution below checks — the gap
+              rows stay untouched because gaps need nobody.
             </p>
           </div>
         </div>
