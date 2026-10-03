@@ -28,8 +28,8 @@ export async function getKPassById({ id }) {
   return kpass;
 }
 
-export async function createKPass({ name, description, steps, createdBy }) {
-  const kpass = await KPass.create({ name, description, steps, createdBy });
+export async function createKPass({ name, steps, createdBy }) {
+  const kpass = await KPass.create({ name, steps, createdBy });
 
   await recordAudit({
     actorUserId: createdBy,
@@ -49,7 +49,6 @@ export async function updateKPass({ id, patch, actorUserId }) {
   if (!kpass) throw kpassNotFound();
 
   if (patch.name !== undefined) kpass.name = patch.name;
-  if (patch.description !== undefined) kpass.description = patch.description;
   if (patch.steps !== undefined) kpass.steps = patch.steps;
   if (patch.isActive !== undefined) kpass.isActive = patch.isActive;
 

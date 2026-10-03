@@ -50,14 +50,12 @@ const stepsType = z
 
 const createBody = z.object({
   name: z.string().trim().min(1, "Name is required").max(200),
-  description: z.string().max(2000).default(""),
   steps: stepsType,
 });
 
 const patchBody = z
   .object({
     name: z.string().trim().min(1, "Name is required").max(200).optional(),
-    description: z.string().max(2000).optional(),
     steps: stepsType.optional(),
     isActive: z.boolean().optional(),
   })

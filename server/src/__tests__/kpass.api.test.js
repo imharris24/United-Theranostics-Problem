@@ -46,7 +46,6 @@ function cookieFrom(res) {
 function kpassPayload(overrides = {}) {
   return {
     name: "KP API Test Pathway",
-    description: "Fixture for KPass API tests",
     steps: VALID_STEPS,
     ...overrides,
   };

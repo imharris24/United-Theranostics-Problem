@@ -30,11 +30,10 @@ export async function getKPassHandler(req, res, next) {
 
 export async function createKPassHandler(req, res, next) {
   try {
-    const { name, description, steps } = req.body;
+    const { name, steps } = req.body;
 
     const kpass = await createKPass({
       name,
-      description,
       steps,
       createdBy: req.user.id,
     });

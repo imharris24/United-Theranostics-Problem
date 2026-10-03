@@ -17,7 +17,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { ErrorState, LoadingState, PageHeader } from "@/components/states";
 import {
   DURATION_OPTIONS,
@@ -60,9 +59,6 @@ const kpassSchema = z.object({
     .trim()
     .min(1, "Name is required")
     .max(200, "Name must be 200 characters or fewer"),
-  description: z
-    .string()
-    .max(2000, "Description must be 2000 characters or fewer"),
   steps: z
     .array(stepSchema)
     .min(1, "Add at least one step")
@@ -71,7 +67,6 @@ const kpassSchema = z.object({
 
 const NEW_DEFAULT_VALUES = {
   name: "",
-  description: "",
   steps: [
     {
       type: "SERVICE",
@@ -86,7 +81,6 @@ function toDefaultValues(kpass) {
   if (!kpass) return NEW_DEFAULT_VALUES;
   return {
     name: kpass.name,
-    description: kpass.description ?? "",
     steps: (kpass.steps ?? []).map((step) => ({
       type: step.type,
       resourceType: step.resourceType ?? null,
@@ -120,7 +114,6 @@ function KPassForm({ kpass }) {
     mutationFn: async (values) => {
       const payload = {
         name: values.name.trim(),
-        description: values.description ?? "",
         steps: values.steps.map(toStepPayload),
       };
       const res = kpass
@@ -234,29 +227,6 @@ function KPassForm({ kpass }) {
                 {errors.name ? (
                   <p role="alert" className="mt-1 text-xs text-destructive">
                     {errors.name.message}
-                  </p>
-                ) : null}
-              </div>
-              <div>
-                <label
-                  htmlFor="kpass-description"
-                  className="mb-1 block text-sm font-medium"
-                >
-                  Description{" "}
-                  <span className="font-normal text-muted-foreground">
-                    (optional)
-                  </span>
-                </label>
-                <Textarea
-                  id="kpass-description"
-                  rows={2}
-                  placeholder="What this pathway is for..."
-                  aria-invalid={Boolean(errors.description)}
-                  {...form.register("description")}
-                />
-                {errors.description ? (
-                  <p role="alert" className="mt-1 text-xs text-destructive">
-                    {errors.description.message}
                   </p>
                 ) : null}
               </div>

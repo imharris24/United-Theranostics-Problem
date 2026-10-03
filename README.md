@@ -111,7 +111,7 @@ Full reference with request/response shapes: [`docs/API.md`](docs/API.md).
 | GET    | `/api/kpasses`              | Authenticated     | List KPasses (admin sees inactive too)   |
 | GET    | `/api/kpasses/:id`          | Authenticated     | One KPass                                |
 | POST   | `/api/kpasses`              | Admin             | Create a KPass                           |
-| PATCH  | `/api/kpasses/:id`          | Admin             | Update name/description/steps/isActive   |
+| PATCH  | `/api/kpasses/:id`          | Admin             | Update name/steps/isActive                |
 | DELETE | `/api/kpasses/:id`          | Admin             | Deactivate a KPass                       |
 | POST   | `/api/schedules/search`     | Patient, admin    | Find valid start slots for date + KPass  |
 | POST   | `/api/schedules`            | Patient, admin    | Book a slot (server re-validates)        |

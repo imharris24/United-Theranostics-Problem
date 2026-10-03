@@ -18,7 +18,6 @@ const ACCOUNTS = [
 
 const KPASS = {
   name: "Example Theranostics Pathway",
-  description: "The reference pathway from the problem overview: Doctor 45, NMT 30, Gap 30, Gap 30, Scan 30, Scan 30, Doctor 30.",
   steps: [
     { type: "SERVICE", resourceType: "DOCTOR", durationMinutes: 45 },
     { type: "SERVICE", resourceType: "NMT", durationMinutes: 30 },
@@ -57,7 +56,6 @@ async function seedKPass() {
     kpass = new KPass({ name: KPASS.name, createdBy: admin._id });
   }
 
-  kpass.description = KPASS.description;
   kpass.steps = KPASS.steps;
   kpass.isActive = true;
   await kpass.save();
