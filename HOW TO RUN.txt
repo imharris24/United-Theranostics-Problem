@@ -1,0 +1,64 @@
+HOW TO RUN THE APP
+==================
+
+Follow these steps in order. Everything runs from the project folder.
+
+REQUIREMENTS
+  - Node.js 20 or newer (npm is included with Node)
+
+
+STEP 1 - INSTALL THE PACKAGES
+  Open a terminal in the project folder and run:
+
+      npm install
+
+
+STEP 2 - ENV FILE (MONGODB IS ALREADY READY)
+  The file "server\.env" is included in this repository, so MongoDB is
+  already set up. You do not need to create it yourself.
+
+
+STEP 3 - FILL THE DATABASE
+  Run this once:
+
+      npm run seed -w server
+
+  It creates the 5 login accounts, the app settings, and the example
+  KPass ("Example Theranostics Pathway"). Running it again is safe.
+
+
+STEP 4 - START THE APP
+  Run:
+
+      npm run dev
+
+  This starts both parts at the same time:
+      - API server:   http://localhost:5000
+      - Web app:      http://localhost:5173
+
+
+STEP 5 - OPEN THE APP AND LOG IN
+  Open http://localhost:5173 in your browser and log in with one of
+  the accounts below.
+
+
+LOGIN ACCOUNTS
+  Password for every account: Theranostics123!
+
+      admin@unitedtheranostics.com      Admin (KPasses, schedules, Book Schedule)
+      doctor@unitedtheranostics.com     Doctor
+      nmt@unitedtheranostics.com        NMT
+      scan@unitedtheranostics.com       Scan
+      patient@unitedtheranostics.com    Patient
+
+
+OTHER USEFUL COMMANDS
+      npm run lint      Check the code style (client)
+      npm test          Run all the tests (server)
+      npm run build     Build the web app for production
+
+
+NOTE ABOUT THE ENV FILE
+  I know the ENV file should not be uploaded to git, but I uploaded it
+  so you have MongoDB already set up. You do not need to change
+  anything - just run the steps above.
