@@ -5,7 +5,7 @@ import {
   CalendarDays,
   CalendarRange,
   ClipboardList,
-  Gauge,
+  Home,
   LogOut,
   Menu,
   Search,
@@ -20,29 +20,29 @@ import { cn } from "cn";
 
 const NAV_BY_ROLE = {
   admin: [
-    { to: "/admin/dashboard", label: "Dashboard", icon: Gauge },
+    { to: "/admin/overview", label: "Overview", icon: Home },
     { to: "/admin/kpasses", label: "KPasses", icon: ClipboardList },
     { to: "/admin/schedules", label: "Schedules", icon: CalendarClock },
     { to: "/admin/availability", label: "Availability", icon: CalendarRange },
-    { to: "/admin/diagnostics", label: "Diagnostics", icon: Search },
+    { to: "/admin/book-schedule", label: "Book Schedule", icon: Search },
   ],
   doctor: [
-    { to: "/doctor/dashboard", label: "Dashboard", icon: Gauge },
+    { to: "/doctor/overview", label: "Overview", icon: Home },
     { to: "/doctor/availability", label: "My Availability", icon: CalendarRange },
     { to: "/doctor/schedules", label: "My Schedules", icon: CalendarDays },
   ],
   nmt: [
-    { to: "/nmt/dashboard", label: "Dashboard", icon: Gauge },
+    { to: "/nmt/overview", label: "Overview", icon: Home },
     { to: "/nmt/availability", label: "My Availability", icon: CalendarRange },
     { to: "/nmt/schedules", label: "My Schedules", icon: CalendarDays },
   ],
   scan: [
-    { to: "/scan/dashboard", label: "Dashboard", icon: Gauge },
+    { to: "/scan/overview", label: "Overview", icon: Home },
     { to: "/scan/availability", label: "My Availability", icon: CalendarRange },
     { to: "/scan/schedules", label: "My Schedules", icon: CalendarDays },
   ],
   patient: [
-    { to: "/patient/dashboard", label: "Dashboard", icon: Gauge },
+    { to: "/patient/overview", label: "Overview", icon: Home },
     { to: "/patient/find-schedule", label: "Find a Schedule", icon: Search },
     { to: "/patient/schedules", label: "My Schedules", icon: CalendarDays },
     { to: "/patient/availability", label: "My Availability", icon: CalendarRange },

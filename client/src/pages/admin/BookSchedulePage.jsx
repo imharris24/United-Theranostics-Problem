@@ -83,7 +83,7 @@ function coverageCellClass(state) {
   return "text-muted-foreground/40";
 }
 
-export function AdminDiagnosticsPage() {
+export function BookSchedulePage() {
   const { error: showError } = useToast();
   const settingsQuery = useSettings();
   const usersQuery = useAdminUsers();
@@ -162,7 +162,7 @@ export function AdminDiagnosticsPage() {
   return (
     <div>
       <PageHeader
-        title="Scheduling diagnostics"
+        title="Book Schedule"
         description="Run a search without booking anything and inspect every accepted and rejected candidate with its reason."
       />
 

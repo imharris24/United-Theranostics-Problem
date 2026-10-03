@@ -7,14 +7,12 @@ import { LoginPage } from "@/pages/LoginPage";
 import { AvailabilityPage } from "@/pages/AvailabilityPage";
 import { KPassListPage } from "@/pages/kpasses/KPassListPage";
 import { KPassEditorPage } from "@/pages/kpasses/KPassEditorPage";
-import { AdminDashboardPage } from "@/pages/dashboards/AdminDashboardPage";
-import { StaffDashboardPage } from "@/pages/dashboards/StaffDashboardPage";
-import { PatientDashboardPage } from "@/pages/dashboards/PatientDashboardPage";
+import { OverviewPage } from "@/pages/OverviewPage";
 import { SchedulesListPage } from "@/pages/schedules/SchedulesListPage";
 import { FindSchedulePage } from "@/pages/patient/FindSchedulePage";
 import { ScheduleDetailPage } from "@/pages/admin/ScheduleDetailPage";
 import { AdminAvailabilityPage } from "@/pages/admin/AdminAvailabilityPage";
-import { AdminDiagnosticsPage } from "@/pages/admin/AdminDiagnosticsPage";
+import { BookSchedulePage } from "@/pages/admin/BookSchedulePage";
 
 function HomeRedirect() {
   const { user, loading } = useAuth();
@@ -29,7 +27,7 @@ function NotFoundPage() {
     <div className="flex min-h-dvh flex-col items-center justify-center gap-2">
       <p className="text-lg font-medium">Page not found</p>
       <a href="/" className="text-sm text-muted-foreground underline">
-        Go to your dashboard
+        Go to your overview
       </a>
     </div>
   );
@@ -49,15 +47,15 @@ function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<AdminDashboardPage />} />
+        <Route index element={<Navigate to="overview" replace />} />
+        <Route path="overview" element={<OverviewPage />} />
         <Route path="kpasses" element={<KPassListPage />} />
         <Route path="kpasses/new" element={<KPassEditorPage />} />
         <Route path="kpasses/:id" element={<KPassEditorPage />} />
         <Route path="availability" element={<AdminAvailabilityPage />} />
         <Route path="schedules" element={<SchedulesListPage />} />
         <Route path="schedules/:id" element={<ScheduleDetailPage />} />
-        <Route path="diagnostics" element={<AdminDiagnosticsPage />} />
+        <Route path="book-schedule" element={<BookSchedulePage />} />
       </Route>
 
       {["doctor", "nmt", "scan"].map((role) => (
@@ -70,8 +68,8 @@ function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={<Navigate to="dashboard" replace />} />
-          <Route path="dashboard" element={<StaffDashboardPage />} />
+          <Route index element={<Navigate to="overview" replace />} />
+          <Route path="overview" element={<OverviewPage />} />
           <Route path="availability" element={<AvailabilityPage />} />
           <Route path="schedules" element={<SchedulesListPage />} />
         </Route>
@@ -85,8 +83,8 @@ function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="dashboard" replace />} />
-        <Route path="dashboard" element={<PatientDashboardPage />} />
+        <Route index element={<Navigate to="overview" replace />} />
+        <Route path="overview" element={<OverviewPage />} />
         <Route path="availability" element={<AvailabilityPage />} />
         <Route path="find-schedule" element={<FindSchedulePage />} />
         <Route path="schedules" element={<SchedulesListPage />} />

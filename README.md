@@ -73,7 +73,7 @@ The seed also creates the **Example Theranostics Pathway** KPass (7 ordered step
 ## Structure
 
 - `client/` — React app (Vite)
-  - `src/pages/` — route screens: login, dashboards per role, KPass list/editor, availability, find-book-cancel flow, admin schedules/availability/diagnostics
+  - `src/pages/` — route screens: login, per-role overview (problem explanation with 0/1 availability and KPass tables), KPass list/editor, availability, find-book-cancel flow, admin schedules/availability/book schedule
   - `src/components/` — `AvailabilityGrid`, status badges, layout, confirm dialog, shared UI kit (`ui/`)
   - `src/lib/` — date, time, KPass, and role helpers (all date math in UTC / business timezone)
   - `src/hooks/` — React Query hooks (settings, schedules, admin users)
