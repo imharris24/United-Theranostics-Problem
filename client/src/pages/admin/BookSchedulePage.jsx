@@ -185,6 +185,21 @@ export function BookSchedulePage() {
       ? explainSteps(flowSteps, flowStart)
       : null;
 
+  const selectedBand = new Set();
+  if (selectedSlotStart && gridSteps.length > 0) {
+    for (const [index, segment] of explainSteps(
+      gridSteps,
+      selectedSlotStart
+    ).entries()) {
+      let cursor = toMinutes(segment.startTime);
+      const end = toMinutes(segment.endTime);
+      while (cursor < end) {
+        selectedBand.add(`${toTime(cursor)}:${index}`);
+        cursor += SLOT_MINUTES;
+      }
+    }
+  }
+
   return (
     <div>
       <PageHeader
@@ -440,6 +455,10 @@ export function BookSchedulePage() {
                   <span className="size-3 rounded-sm bg-amber-200" />
                   Placed by rejected slots
                 </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="size-3 rounded-sm ring-2 ring-inset ring-emerald-600" />
+                  Selected slot
+                </span>
               </div>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -460,27 +479,42 @@ export function BookSchedulePage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {gridTimes.map((time) => (
-                    <tr key={time} className="border-b last:border-b-0">
-                      <td className="whitespace-nowrap px-2 py-1 font-mono text-muted-foreground">
-                        {time}
-                      </td>
-                      {(coverage?.get(time) ?? []).map((state, index) => (
+                  {gridTimes.map((time) => {
+                    const rowSelected = gridSteps.some((_, index) =>
+                      selectedBand.has(`${time}:${index}`)
+                    );
+                    return (
+                      <tr key={time} className="border-b last:border-b-0">
                         <td
-                          key={index}
-                          className={`px-2 py-1 text-center ${coverageCellClass(
-                            state
-                          )}`}
+                          className={`whitespace-nowrap px-2 py-1 font-mono ${
+                            rowSelected
+                              ? "font-semibold text-emerald-700"
+                              : "text-muted-foreground"
+                          }`}
                         >
-                          {state === "accepted"
-                            ? "✓"
-                            : state === "rejected"
-                              ? "✕"
-                              : ""}
+                          {time}
                         </td>
-                      ))}
-                    </tr>
-                  ))}
+                        {(coverage?.get(time) ?? []).map((state, index) => (
+                          <td
+                            key={index}
+                            className={`px-2 py-1 text-center ${coverageCellClass(
+                              state
+                            )}${
+                              selectedBand.has(`${time}:${index}`)
+                                ? " ring-2 ring-inset ring-emerald-600"
+                                : ""
+                            }`}
+                          >
+                            {state === "accepted"
+                              ? "✓"
+                              : state === "rejected"
+                                ? "✕"
+                                : ""}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
